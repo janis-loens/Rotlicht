@@ -2,7 +2,7 @@ Rotlicht unter Linux Mint installieren
 
 Voraussetzung: Linux Mint 21 oder neuer.
 
-1. rotlicht.deb doppelklicken und auf "Paket installieren" klicken.
+1. Rotlicht-Linux.deb doppelklicken und auf "Paket installieren" klicken.
 2. Rotlicht im Startmenü öffnen (unter "Zubehör" oder über die Suche).
 3. Das Sonnensymbol erscheint in der Leiste. Ein Klick darauf öffnet die
    Einstellungen. Das Fenster zu schließen beendet den Filter nicht.

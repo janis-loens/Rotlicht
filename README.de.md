@@ -38,16 +38,31 @@ Die Linux- und die Windows-Version sind bisher nur auf Testsystemen mit virtuell
 
 ## Installation
 
-Zuerst den Quellcode holen:
+| System | Download | Anleitung |
+| --- | --- | --- |
+| macOS 13 oder neuer | [Rotlicht-macOS.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-macOS.zip) | [ANLEITUNG.txt](Resources/ANLEITUNG.txt) |
+| Linux Mint 21 oder neuer | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [ANLEITUNG.txt](linux/ANLEITUNG.txt) |
+| Windows 10 oder 11 | [Rotlicht-Windows.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Windows.zip) | [ANLEITUNG.txt](windows/ANLEITUNG.txt) |
+
+Die App ist nicht von Apple oder Microsoft signiert, deshalb erscheint beim ersten Start eine Warnung:
+
+- **macOS:** Die Meldung schließen und unter **Systemeinstellungen > Datenschutz & Sicherheit** bei Rotlicht auf **Dennoch öffnen** klicken.
+- **Windows:** Auf **Weitere Informationen** und dann auf **Trotzdem ausführen** klicken.
+
+### Andere Linux-Distributionen
+
+Das Paket sollte auch auf anderen Distributionen laufen, die auf Debian oder Ubuntu basieren. Getestet ist das nicht. Nötig sind Python 3.10 oder neuer und eine X11-Sitzung. Unter Wayland funktioniert der Filter nur in Cinnamon, also nicht in der Wayland-Sitzung von GNOME, die bei Ubuntu voreingestellt ist.
+
+Manche Desktops zeigen das Symbol nicht an. Dort öffnen sich die Einstellungen, wenn man Rotlicht noch einmal über das Menü startet.
+
+### Aus dem Quellcode bauen
 
 ```sh
 git clone https://github.com/janis-loens/Rotlicht.git
 cd Rotlicht
 ```
 
-### macOS
-
-Voraussetzung ist Swift 5.9 oder neuer. Die Command Line Tools genügen (`xcode-select --install`).
+**macOS**, Voraussetzung ist Swift 5.9 oder neuer. Die Command Line Tools genügen (`xcode-select --install`). Das Skript erstellt zusätzlich `build/Rotlicht.zip` für andere Macs.
 
 ```sh
 scripts/build-app.sh
@@ -55,26 +70,18 @@ ditto build/Rotlicht.app /Applications/Rotlicht.app
 open /Applications/Rotlicht.app
 ```
 
-Danach erscheint ein Sonnensymbol in der Menüleiste. Für andere Macs erstellt das Skript zusätzlich `build/Rotlicht.zip` mit der App und einer [Anleitung](Resources/ANLEITUNG.txt). Die App ist nicht von Apple notarisiert. Auf anderen Macs blockiert macOS deshalb den ersten Start, bis sie unter **Systemeinstellungen > Datenschutz & Sicherheit** mit **Dennoch öffnen** erlaubt wird.
-
-### Linux Mint
+**Linux**
 
 ```sh
 linux/build-deb.sh
 sudo apt install ./build/rotlicht.deb
 ```
 
-Danach Rotlicht im Startmenü öffnen. Mehr dazu in der [Anleitung](linux/ANLEITUNG.txt).
-
-### Windows
-
-Voraussetzung ist das [.NET SDK](https://dotnet.microsoft.com/download) 8 oder neuer.
+**Windows**, Voraussetzung ist das [.NET SDK](https://dotnet.microsoft.com/download) 8 oder neuer. Die App liegt danach in `build/windows/Rotlicht.exe`.
 
 ```sh
 dotnet build windows/Rotlicht -c Release -o build/windows
 ```
-
-Danach `build/windows/Rotlicht.exe` in einen festen Ordner legen und starten. Die App ist nicht signiert, deshalb zeigt Windows auf anderen Computern beim ersten Start eine Warnung. Mehr dazu in der [Anleitung](windows/ANLEITUNG.txt).
 
 ## Bedienung
 

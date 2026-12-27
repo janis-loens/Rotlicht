@@ -38,16 +38,31 @@ The Linux and Windows versions have only been tested on test systems, with a vir
 
 ## Installation
 
-First get the source code:
+| System | Download | Instructions |
+| --- | --- | --- |
+| macOS 13 or later | [Rotlicht-macOS.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-macOS.zip) | [INSTALL.txt](Resources/INSTALL.txt) |
+| Linux Mint 21 or later | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [INSTALL.txt](linux/INSTALL.txt) |
+| Windows 10 or 11 | [Rotlicht-Windows.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Windows.zip) | [INSTALL.txt](windows/INSTALL.txt) |
+
+The app is not signed by Apple or Microsoft, so there is a warning at the first start:
+
+- **macOS:** Close the message, then click **Open Anyway** next to Rotlicht under **System Settings > Privacy & Security**.
+- **Windows:** Click **More info**, then **Run anyway**.
+
+### Other Linux distributions
+
+The package should also work on other distributions based on Debian or Ubuntu, but this is untested. It requires Python 3.10 or later and an X11 session. Under Wayland, the filter only works in Cinnamon. It does not work in the Wayland session of GNOME, which is the default in Ubuntu.
+
+Some desktops do not show the icon. To open the settings there, start Rotlicht again from the menu.
+
+### Building from source
 
 ```sh
 git clone https://github.com/janis-loens/Rotlicht.git
 cd Rotlicht
 ```
 
-### macOS
-
-Requires Swift 5.9 or later. The Command Line Tools are enough (`xcode-select --install`).
+**macOS**, requires Swift 5.9 or later. The Command Line Tools are enough (`xcode-select --install`). The script also creates `build/Rotlicht.zip` for other Macs.
 
 ```sh
 scripts/build-app.sh
@@ -55,26 +70,18 @@ ditto build/Rotlicht.app /Applications/Rotlicht.app
 open /Applications/Rotlicht.app
 ```
 
-A sun icon then appears in the menu bar. For other Macs, the script also creates `build/Rotlicht.zip` with the app and [instructions](Resources/INSTALL.txt). The app is not notarized by Apple. On other Macs, macOS therefore blocks the first start until you allow it under **System Settings > Privacy & Security** with **Open Anyway**.
-
-### Linux Mint
+**Linux**
 
 ```sh
 linux/build-deb.sh
 sudo apt install ./build/rotlicht.deb
 ```
 
-Then open Rotlicht from the start menu. More in the [instructions](linux/INSTALL.txt).
-
-### Windows
-
-Requires the [.NET SDK](https://dotnet.microsoft.com/download) 8 or later.
+**Windows**, requires the [.NET SDK](https://dotnet.microsoft.com/download) 8 or later. The app is then in `build/windows/Rotlicht.exe`.
 
 ```sh
 dotnet build windows/Rotlicht -c Release -o build/windows
 ```
-
-Then move `build/windows/Rotlicht.exe` to a permanent folder and start it. The app is not signed, so Windows shows a warning at the first start on other computers. More in the [instructions](windows/INSTALL.txt).
 
 ## Usage
 
