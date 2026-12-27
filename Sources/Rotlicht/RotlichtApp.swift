@@ -16,22 +16,23 @@ enum Main {
 
 struct RotlichtApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @ObservedObject private var filter = DisplayFilter.shared
 
     var body: some Scene {
-        MenuBarExtra("Rotlicht", systemImage: filter.isEnabled ? "sun.horizon.fill" : "sun.horizon") {
-            ContentView(filter: filter, loginItem: .shared)
-        }
-        .menuBarExtraStyle(.window)
+        // An app needs a scene. The delegate creates the panel, and this one never opens.
+        Settings { EmptyView() }
+            .commands { CommandGroup(replacing: .appSettings) {} }
     }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var panel: StatusPanel?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Menu bar only, no Dock icon. The app bundle sets this too, `swift run` has no bundle.
         NSApp.setActivationPolicy(.accessory)
         PanicHotKey.register()
         DisplayFilter.shared.start()
+        panel = StatusPanel(filter: .shared, loginItem: .shared)
     }
 
     func applicationWillTerminate(_ notification: Notification) {

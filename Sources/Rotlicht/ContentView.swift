@@ -4,14 +4,10 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var filter: DisplayFilter
     @ObservedObject var loginItem: LoginItem
+    @ObservedObject var state: PanelState
     @ObservedObject private var localizer = Localizer.shared
 
-    // Written out like in `NumberField`, because the `@State` macro needs Xcode.
-    private let expandedState = State(initialValue: false)
-    private var isExpanded: Bool {
-        get { expandedState.wrappedValue }
-        nonmutating set { expandedState.wrappedValue = newValue }
-    }
+    static let width: CGFloat = 320
 
     private let accent = Color(red: 0.95, green: 0.55, blue: 0.22)
 
@@ -48,11 +44,11 @@ struct ContentView: View {
             .disabled(!filter.isEnabled)
             .opacity(filter.isEnabled ? 1 : 0.45)
 
-            if isExpanded { settings }
+            if state.isExpanded { settings }
             expandButton
         }
         .padding(18)
-        .frame(width: 320)
+        .frame(width: Self.width)
         .background {
             LinearGradient(
                 colors: [Color(white: 0.11), glow],
@@ -63,8 +59,6 @@ struct ContentView: View {
         .environment(\.colorScheme, .dark)
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in refresh() }
-        // The panel always opens small.
-        .background { PanelWindow { isExpanded = false } }
     }
 
     /// Everything that is rarely changed. Hidden until the arrow is clicked.
@@ -96,9 +90,9 @@ struct ContentView: View {
 
     private var expandButton: some View {
         Button {
-            isExpanded.toggle()
+            state.isExpanded.toggle()
         } label: {
-            Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+            Image(systemName: state.isExpanded ? "chevron.up" : "chevron.down")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
@@ -113,7 +107,7 @@ struct ContentView: View {
     }
 
     private var expandText: String {
-        isExpanded ? tr("Hide settings", "Einstellungen ausblenden") : tr("Show settings", "Einstellungen anzeigen")
+        state.isExpanded ? tr("Hide settings", "Einstellungen ausblenden") : tr("Show settings", "Einstellungen anzeigen")
     }
 
     /// These can change in the system settings while the panel is closed.
