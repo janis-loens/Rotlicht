@@ -4,9 +4,10 @@ Requires Linux Mint 21 or later.
 
 1. Double-click Rotlicht-Linux.deb and click "Install Package".
 2. Open Rotlicht from the start menu (under "Accessories" or with the search).
-3. The sun icon appears in the panel. Click it to open the settings. Closing
-   the window does not stop the filter.
-4. Turn on "Start at login" there if you like.
+3. The sun icon appears in the panel. Click it to open the app. Closing the
+   window does not stop the filter.
+4. The arrow at the bottom opens all settings. Turn on "Start at login" there if
+   you like.
 
 Screen too dark or too red? Ctrl + Alt + Super + 0 turns the filter off.
 The Super key is the Windows key, on a Mac keyboard the Cmd key.
@@ -22,3 +23,5 @@ The app follows the language of your system. You can also choose it in the app.
 
 To remove it: turn off "Start at login", quit Rotlicht and enter
 "sudo apt remove rotlicht" in a terminal.
+
+City data: GeoNames (geonames.org), CC BY 4.0

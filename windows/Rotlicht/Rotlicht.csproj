@@ -9,7 +9,7 @@
     <!-- The Magnification API does not work in a 32-bit process on 64-bit Windows. -->
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Rotlicht</Product>
     <AssemblyTitle>Rotlicht</AssemblyTitle>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -29,6 +29,9 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xaml" />
     <Reference Include="WindowsBase" />
+    <EmbeddedResource Include="../../places/cities.txt" LogicalName="cities.txt" />
+    <EmbeddedResource Include="../../places/countries.txt" LogicalName="countries.txt" />
+    <EmbeddedResource Include="../../places/timezones.txt" LogicalName="timezones.txt" />
     <EmbeddedResource Include="Panel.xaml" LogicalName="Panel.xaml" />
     <EmbeddedResource Include="on.ico" LogicalName="on.ico" />
     <EmbeddedResource Include="off.ico" LogicalName="off.ico" />

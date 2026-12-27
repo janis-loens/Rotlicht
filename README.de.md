@@ -11,7 +11,9 @@ Rotlicht ist ein Blaulichtfilter für macOS, Linux Mint und Windows. Die App mac
 Die App baut keine Netzwerkverbindungen auf und speichert ihre Einstellungen nur lokal.
 
 <p align="center">
-  <img src="docs/panel-de.png" width="300" alt="Panel von Rotlicht mit Reglern, Presets, Flicker-Free und Zeitplan">
+  <img src="docs/panel-de.png" width="300" align="top" alt="Panel von Rotlicht mit Reglern und Presets">
+  &nbsp;
+  <img src="docs/settings-de.png" width="300" align="top" alt="Dasselbe Panel mit geöffneten Einstellungen: Flicker-Free, Zeitplan, Sprache und Uhrzeitformat">
 </p>
 
 ## Funktionen
@@ -19,10 +21,11 @@ Die App baut keine Netzwerkverbindungen auf und speichert ihre Einstellungen nur
 - **Wärme:** 500 bis 6500 K, per Regler, als Zahl oder über fünf Presets
 - **Helligkeit:** 10 bis 100 %, per Regler oder als Zahl
 - **Flicker-Free:** hält die Hintergrundbeleuchtung auf 100 % und dimmt nur über die Farben
-- **Zeitplan:** wechselt abends und morgens allmählich zwischen normaler und warmer Farbe
+- **Zeitplan:** wechselt allmählich zwischen normaler und warmer Farbe, zu festen Zeiten oder bei Sonnenuntergang und Sonnenaufgang
 - **Autostart:** startet die App auf Wunsch beim Anmelden
 - **Notfall-Taste:** schaltet den Filter in jeder App sofort aus
 - **Sprachen:** Deutsch und Englisch. Die App folgt der Systemsprache, oder du wählst die Sprache in der App.
+- **Uhrzeitformat:** 24 Stunden oder am/pm, unabhängig von der Sprache
 
 | | macOS | Linux Mint | Windows |
 | --- | --- | --- | --- |
@@ -85,7 +88,7 @@ dotnet build windows/Rotlicht -c Release -o build/windows
 
 ## Bedienung
 
-Ein Klick auf das Symbol in der Menü- oder Taskleiste öffnet alle Einstellungen.
+Ein Klick auf das Symbol in der Menü- oder Taskleiste öffnet die App. Der Pfeil unten klappt alle weiteren Einstellungen aus.
 
 | Preset | Farbtemperatur |
 | --- | --- |
@@ -99,6 +102,8 @@ Ein Klick auf das Symbol in der Menü- oder Taskleiste öffnet alle Einstellunge
 
 **Zeitplan:** Voreingestellt sind 20:00 und 7:00 Uhr, 60 Minuten Übergang und 2700 K für die Nacht. Der Zeitplan ändert nur die Wärme, nicht die Helligkeit. Eine Einstellung von Hand gilt bis zum nächsten Wechsel.
 
+**Sonnenuntergang:** Die App berechnet die Zeiten für jeden Tag. Den Ort schätzt sie aus der Zeitzone. Für genauere Zeiten die nächste größere Stadt eintippen und aus den Vorschlägen wählen. Die Liste enthält weltweit Städte ab etwa 15.000 Einwohnern. An Tagen ohne Sonnenuntergang oder Sonnenaufgang, etwa im hohen Norden, gelten die festen Zeiten.
+
 **Flicker-Free:** Dafür sollte die automatische Helligkeit des Systems ausgeschaltet sein. Der Modus braucht mehr Akku, weil die Hintergrundbeleuchtung dauerhaft auf 100 % läuft.
 
 **Beenden:** Die normalen Farben und die vorherige Hintergrundbeleuchtung kommen zurück.
@@ -109,6 +114,7 @@ Ein Klick auf das Symbol in der Menü- oder Taskleiste öffnet alle Einstellunge
 - **macOS:** setzt die Farbkurve des Displays mit `CGSetDisplayTransferByTable`. Für die Hintergrundbeleuchtung gibt es keine öffentliche Schnittstelle, deshalb nutzt Flicker-Free das private Framework `DisplayServices`.
 - **Linux:** setzt die Farbkurve unter X11 über XRandR und in Cinnamon unter Wayland über den Fenstermanager Muffin. Die Hintergrundbeleuchtung läuft über systemd-logind.
 - **Windows:** nutzt die Magnification API, weil Windows starke Rot- und Dimmwerte über die klassische Gammakurve ablehnt. Die Hintergrundbeleuchtung läuft über WMI.
+- **Sonnenuntergang:** wird aus Datum und Stadt berechnet, auf etwa zwei Minuten genau. Die Städteliste steckt in der App, deshalb sind weder Internet noch Ortungsdienste nötig.
 - **Überwachung:** Alle zwei Sekunden prüft die App, ob etwas anderes den Filter ersetzt hat, und setzt ihn bei Bedarf neu.
 
 ## Bekannte Einschränkungen
@@ -135,6 +141,7 @@ Vor `--check` sollte eine laufende Rotlicht-App beendet werden, sonst stören si
 | --- | --- |
 | `Sources/Rotlicht/` | Mac-App |
 | `scripts/build-app.sh` | baut die Mac-App und das Paket für andere Macs |
+| `places/` | Städte, Länder und Zeitzonen für den Sonnenuntergang, mit [Quellen](places/SOURCES.md) |
 | `linux/` | Linux-App, Tests und Paket-Skript |
 | `windows/` | Windows-App und Tests |
 
@@ -144,4 +151,4 @@ Der Mac-Code verzichtet auf das SwiftUI-Makro `@State`. Mit dem SDK von macOS 27
 
 ## Lizenz
 
-[MIT](LICENSE)
+[MIT](LICENSE). Die Listen in `places/` haben eigene [Quellen und Lizenzen](places/SOURCES.md): Städtedaten von [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

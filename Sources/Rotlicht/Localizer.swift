@@ -19,22 +19,55 @@ enum Language: String, CaseIterable {
     }
 }
 
-/// Language of the app. Views that show text observe this, so that a change takes effect at once.
+/// How times are shown. Both options look the same in every language.
+enum TimeFormat: String, CaseIterable {
+    case hours24 = "24"
+    case hours12 = "12"
+
+    var name: String {
+        switch self {
+        case .hours24: return "24 h"
+        case .hours12: return "am/pm"
+        }
+    }
+
+    /// A region that uses this format.
+    var locale: Locale {
+        switch self {
+        case .hours24: return Locale(identifier: "en_GB")
+        case .hours12: return Locale(identifier: "en_US")
+        }
+    }
+}
+
+/// Language and time format of the app. Views that show text observe this, so that a change takes effect at once.
 final class Localizer: ObservableObject {
     static let shared = Localizer()
 
-    private static let key = "language"
+    private enum Key {
+        static let language = "language"
+        static let timeFormat = "timeFormat"
+    }
 
     /// Nil follows the system.
     @Published var choice: Language? {
-        didSet { UserDefaults.standard.set(choice?.rawValue, forKey: Self.key) }
+        didSet { UserDefaults.standard.set(choice?.rawValue, forKey: Key.language) }
     }
+
+    /// Nil follows the system.
+    @Published var timeFormat: TimeFormat? {
+        didSet { UserDefaults.standard.set(timeFormat?.rawValue, forKey: Key.timeFormat) }
+    }
+
+    /// For everything that shows a time.
+    var timeLocale: Locale { timeFormat?.locale ?? .current }
 
     var language: Language { choice ?? .ofSystem }
 
     private init() {
-        let stored = UserDefaults.standard.string(forKey: Self.key).flatMap(Language.init)
-        _choice = Published(initialValue: stored)
+        let defaults = UserDefaults.standard
+        _choice = Published(initialValue: defaults.string(forKey: Key.language).flatMap(Language.init))
+        _timeFormat = Published(initialValue: defaults.string(forKey: Key.timeFormat).flatMap(TimeFormat.init))
     }
 }
 

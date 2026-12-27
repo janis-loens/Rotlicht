@@ -7,10 +7,11 @@ Requires Windows 10 or 11.
 2. Double-click Rotlicht.exe there. The first time, Windows says that it
    protected your PC, because the app is not signed. Click "More info" and then
    "Run anyway".
-3. The settings open at the bottom right. Later, click the Rotlicht icon next to
+3. The app opens at the bottom right. Later, click the Rotlicht icon next to
    the clock. Windows often hides new icons behind the small arrow. You can drag
    the icon from there into the taskbar.
-4. Turn on "Start at login" if you like.
+4. The arrow at the bottom opens all settings. Turn on "Start at login" there if
+   you like.
 
 Screen too dark or too red? Ctrl + Alt + Windows + 0 turns the filter off.
 
@@ -21,3 +22,5 @@ For Flicker-Free, also turn off automatic brightness
 The app follows the language of Windows. You can also choose it in the app.
 
 To remove it: turn off "Start at login", quit Rotlicht and delete Rotlicht.exe.
+
+City data: GeoNames (geonames.org), CC BY 4.0

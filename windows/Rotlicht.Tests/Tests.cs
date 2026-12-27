@@ -58,10 +58,15 @@ public class ScheduleTests
     [InlineData("20.30", 1230.0)]
     [InlineData("2030", 1230.0)]
     [InlineData("7 Uhr", 420.0)]
+    [InlineData("8:30 pm", 1230.0)]
+    [InlineData("8PM", 1200.0)]
+    [InlineData("12 am", 0.0)]
+    [InlineData("12:15 p.m.", 735.0)]
+    [InlineData("13 pm", null)]
     [InlineData("24:00", null)]
     [InlineData("12:60", null)]
     [InlineData("", null)]
-    public void ParseTime(string text, double? expected) => Assert.Equal(expected, Input.ParseTime(text));
+    public void ParseTime(string text, double? expected) => Assert.Equal(expected, Clock.Parse(text));
 
     [Theory]
     [InlineData("5000", 5000.0)]
@@ -71,6 +76,79 @@ public class ScheduleTests
     [InlineData("-5", null)]
     [InlineData("", null)]
     public void ParseNumber(string text, double? expected) => Assert.Equal(expected, Input.ParseNumber(text));
+}
+
+public class SunTests
+{
+    /// <summary>In UTC, calculated with the library astral. All platforms check the same cases.</summary>
+    [Theory]
+    [InlineData("2026-12-27", 52.52, 13.41, "2026-12-27 07:17", "2026-12-27 14:57")]
+    [InlineData("2026-06-21", 52.52, 13.41, "2026-06-21 02:43", "2026-06-21 19:32")]
+    [InlineData("2026-03-20", 50.78, 6.08, "2026-03-20 05:38", "2026-03-20 17:48")]
+    [InlineData("2026-09-30", 40.71, -74.01, "2026-09-30 10:51", "2026-09-30 22:39")]
+    [InlineData("2026-12-21", -33.87, 151.21, "2026-12-20 18:40", "2026-12-21 09:05")]
+    [InlineData("2027-02-10", 64.15, -21.94, "2027-02-10 09:40", "2027-02-10 17:44")]
+    [InlineData("2026-07-01", 1.35, 103.82, "2026-06-30 23:02", "2026-07-01 11:14")]
+    public void KnownTimes(string day, double latitude, double longitude, string rise, string set)
+    {
+        var times = Sun.Times(DateTime.Parse(day), latitude, longitude)!.Value;
+        Assert.Equal(DateTime.Parse(rise), times.Rise, TimeSpan.FromMinutes(3));
+        Assert.Equal(DateTime.Parse(set), times.Set, TimeSpan.FromMinutes(3));
+    }
+
+    [Theory]
+    [InlineData("2026-06-21")]
+    [InlineData("2026-12-21")]
+    public void PolarDayAndNight(string day) => Assert.Null(Sun.Times(DateTime.Parse(day), 69.65, 18.96));
+
+    [Theory]
+    [InlineData("koln", "Köln")]
+    [InlineData("Cologne", "Köln")]
+    [InlineData("münch", "München")]
+    [InlineData("Aachen", "Aachen")]
+    public void Search(string text, string expected) => Assert.Equal(expected, Places.Search(text)[0].German);
+
+    [Fact]
+    public void PlacesAreRead()
+    {
+        Assert.Empty(Places.Search(" "));
+        Assert.Contains(Places.Search("Friedberg"), city => city.Label.EndsWith(" (Augsburg)"));
+        Assert.Matches("^Hamburg, (Germany|Deutschland)$", Places.Search("Hamburg")[0].Label);
+        Assert.Equal("Berlin", Places.OfTimeZone("W. Europe Standard Time")!.German);
+        Assert.Null(Places.OfTimeZone("UTC"));
+        var place = Places.Search("Köln")[0];
+        Assert.Equal(place, Place.Parse(place.Line));
+        Assert.Null(Place.Parse("Köln"));
+        Assert.Null(Place.Parse(null));
+    }
+
+    [Fact]
+    public void ScheduleFollowsTheSun()
+    {
+        var noon = new DateTime(2026, 12, 27, 12, 0, 0);
+        var north = new Schedule { FollowsSun = true, Place = "Tromsø\tTromsø\tNO\t69.65\t18.96" };
+        Assert.Equal(noon.Date.AddHours(20), north.NextChange(noon));
+        // Independent of the time zone of the computer: the change is the calculated sunset, to the minute.
+        var plan = north with { Place = Places.Search("Aachen")[0].Line };
+        var sunset = Sun.Times(noon, 50.78, 6.08)!.Value.Set.ToLocalTime();
+        var minutes = plan.SunMinutes(noon)!.Value;
+        Assert.Equal((int)sunset.TimeOfDay.TotalMinutes, minutes.Evening);
+        Assert.Contains(plan.NextChange(noon).TimeOfDay.TotalMinutes, new double[] { minutes.Evening, minutes.Morning });
+    }
+}
+
+public class ClockTests
+{
+    [Theory]
+    [InlineData("24", "00:00", "07:05", "12:00", "20:00")]
+    [InlineData("12", "12:00 AM", "7:05 AM", "12:00 PM", "8:00 PM")]
+    public void Formats(string choice, params string[] expected)
+    {
+        Clock.SetFormat(choice);
+        var minutes = new double[] { 0, 425, 720, 1200 };
+        Assert.Equal(expected, minutes.Select(Clock.Format));
+        Assert.Equal(minutes, expected.Select(text => Clock.Parse(text)!.Value));
+    }
 }
 
 public class TextTests
@@ -160,7 +238,10 @@ public sealed class FilterTests : IDisposable
         filter.SetLanguage("en");
         Assert.Equal("Quit", Texts.Get("Quit"));
         filter.SetLanguage(null);
-        Assert.Null(Start().Language);
+        filter.SetTimeFormat("12");
+        filter = Start();
+        Assert.Null(filter.Language);
+        Assert.Equal("12", filter.TimeFormat);
     }
 
     [Fact]
@@ -219,6 +300,7 @@ public sealed class FilterTests : IDisposable
     {
         var filter = Start();
         filter.SetSchedule(filter.Schedule with { IsOn = true });
+        Assert.Equal(filter.Schedule, Start().Schedule);
         Assert.Equal(6500, filter.Kelvin);
         now = now.AddHours(8.5);
         filter.Check();

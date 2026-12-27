@@ -8,7 +8,8 @@ Requires macOS 13 or later.
 3. Open System Settings > Privacy & Security, scroll down and click
    "Open Anyway" next to Rotlicht.
 4. The sun icon appears in the menu bar at the top.
-5. Turn on "Start at login" there if you like.
+5. Click it. The arrow at the bottom opens all settings. Turn on "Start at login"
+   there if you like.
 
 Screen too dark or too red? Ctrl + Option + Cmd + 0 turns the filter off.
 
@@ -19,3 +20,5 @@ The app follows the language of your Mac. You can also choose it in the app.
 
 To remove it: turn off "Start at login", quit Rotlicht and move the app to the
 Trash.
+
+City data: GeoNames (geonames.org), CC BY 4.0

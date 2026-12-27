@@ -12,8 +12,9 @@ gi.require_version("XApp", "1.0")
 from gi.repository import Gio, GLib, Gtk, XApp  # noqa: E402
 
 from .backlight import Backlight  # noqa: E402
+from .clock import set_time_format  # noqa: E402
 from .curve import gains, ramp  # noqa: E402
-from .desktop import Autostart, NightLight, Shortcut  # noqa: E402
+from .desktop import Autostart, NightLight, Shortcut, system_is_24h  # noqa: E402
 from .filter import DisplayFilter  # noqa: E402
 from .language import set_language, tr  # noqa: E402
 from .ramps import RampError, open_ramps  # noqa: E402
@@ -61,20 +62,21 @@ class App(Gtk.Application):
             GLib.unix_signal_add(GLib.PRIORITY_HIGH, number, self.quit)
 
     def _build_texts(self):
-        """Builds everything that shows text, in the current language."""
+        """Builds everything that shows text, in the current language and time format."""
         self._icon.set_secondary_menu(self._build_menu())
         self._window = Window(
             self, self._filter, Autostart(), NightLight(), self._has_shortcut,
-            self._settings.text("language", None), self._set_language,
+            {key: self._settings.text(key, None) for key in ("language", "timeFormat")}, self._set_preference,
         )
 
-    def _set_language(self, choice):
+    def _set_preference(self, key, choice):
         """None follows the system."""
-        self._settings.set(language=choice)
-        set_language(choice)
+        self._settings.set(**{key: choice})
+        _apply_preferences(self._settings)
         old = self._window
         position = old.get_position()
         self._build_texts()
+        self._window.set_expanded(True)
         self._refresh()
         self._window.move(*position)
         self._show_window()
@@ -125,6 +127,11 @@ class App(Gtk.Application):
     def _show_window(self):
         self._window.refresh()
         self._window.present_with_time(Gtk.get_current_event_time() or GLib.get_monotonic_time() // 1000)
+
+
+def _apply_preferences(settings):
+    set_language(settings.text("language", None))
+    set_time_format(settings.text("timeFormat", None), system_is_24h())
 
 
 def _show_error(text):
@@ -196,7 +203,7 @@ def check():
 
 def main():
     settings = Settings()
-    set_language(settings.text("language", None))
+    _apply_preferences(settings)
     parser = argparse.ArgumentParser(prog="rotlicht", description=tr("Blue light filter", "Blaulichtfilter"))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--hidden", action="store_true", help=tr("start without a window", "ohne Fenster starten"))

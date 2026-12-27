@@ -17,7 +17,30 @@ internal sealed record Schedule
     public int TransitionMinutes { get; init; } = 60;
     public double NightKelvin { get; init; } = 2700;
 
-    public double KelvinAt(DateTime time) => KelvinAt(time.TimeOfDay.TotalMinutes);
+    /// <summary>Uses sunset and sunrise instead of the two times.</summary>
+    public bool FollowsSun { get; init; }
+
+    /// <summary>Stored line of the city. Null takes the main city of the time zone.</summary>
+    public string? Place { get; init; }
+
+    public Place? UsedPlace => Rotlicht.Place.Parse(Place) ?? Places.OfTimeZone(TimeZoneInfo.Local.Id);
+
+    /// <summary>Sunset and sunrise on this date, or null if there are none.</summary>
+    public (int Evening, int Morning)? SunMinutes(DateTime day)
+    {
+        if (UsedPlace is not { } place || Sun.Times(day, place.Latitude, place.Longitude) is not { } times)
+        {
+            return null;
+        }
+        return ((int)times.Set.ToLocalTime().TimeOfDay.TotalMinutes, (int)times.Rise.ToLocalTime().TimeOfDay.TotalMinutes);
+    }
+
+    /// <summary>The schedule with the times of this date. Without sunset or sunrise, the fixed times apply.</summary>
+    private Schedule OnDay(DateTime day) => FollowsSun && SunMinutes(day) is { } minutes
+        ? this with { EveningMinute = minutes.Evening, MorningMinute = minutes.Morning }
+        : this;
+
+    public double KelvinAt(DateTime time) => OnDay(time.Date).KelvinAt(time.TimeOfDay.TotalMinutes);
 
     public double KelvinAt(double minute)
     {
@@ -36,8 +59,8 @@ internal sealed record Schedule
 
     /// <summary>Start of the next evening or morning change.</summary>
     public DateTime NextChange(DateTime after) =>
-        new[] { EveningMinute, MorningMinute }
-            .SelectMany(minute => new[] { after.Date.AddMinutes(minute), after.Date.AddDays(1).AddMinutes(minute) })
+        new[] { after.Date, after.Date.AddDays(1) }
+            .SelectMany(day => new[] { day.AddMinutes(OnDay(day).EveningMinute), day.AddMinutes(OnDay(day).MorningMinute) })
             .Where(date => date > after)
             .Min();
 

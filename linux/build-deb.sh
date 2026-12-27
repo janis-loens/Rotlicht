@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-version="1.1"
+version="1.2"
 root="../build/deb"
 rm -rf "$root"
 icons="$root/usr/share/icons/hicolor"
@@ -12,6 +12,8 @@ install -d -m 755 "$root/DEBIAN" "$root/usr/share/doc/rotlicht"
 install -D -m 755 data/rotlicht "$root/usr/bin/rotlicht"
 install -d -m 755 "$root/usr/share/rotlicht/rotlicht"
 install -m 644 rotlicht/*.py "$root/usr/share/rotlicht/rotlicht/"
+install -d -m 755 "$root/usr/share/rotlicht/places"
+install -m 644 ../places/*.txt "$root/usr/share/rotlicht/places/"
 install -D -m 644 data/rotlicht.desktop "$root/usr/share/applications/rotlicht.desktop"
 install -D -m 644 data/rotlicht.png "$icons/256x256/apps/rotlicht.png"
 for state in on off; do

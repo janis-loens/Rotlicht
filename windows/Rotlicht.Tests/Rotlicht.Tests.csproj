@@ -9,12 +9,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../Rotlicht/Clock.cs" />
     <Compile Include="../Rotlicht/DisplayFilter.cs" />
     <Compile Include="../Rotlicht/FilterCurve.cs" />
     <Compile Include="../Rotlicht/Input.cs" />
+    <Compile Include="../Rotlicht/Places.cs" />
     <Compile Include="../Rotlicht/Schedule.cs" />
     <Compile Include="../Rotlicht/Settings.cs" />
+    <Compile Include="../Rotlicht/Sun.cs" />
     <Compile Include="../Rotlicht/Texts.cs" />
+    <EmbeddedResource Include="../../places/cities.txt" LogicalName="cities.txt" />
+    <EmbeddedResource Include="../../places/countries.txt" LogicalName="countries.txt" />
+    <EmbeddedResource Include="../../places/timezones.txt" LogicalName="timezones.txt" />
     <EmbeddedResource Include="../Rotlicht/Panel.xaml" LogicalName="Panel.xaml" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />

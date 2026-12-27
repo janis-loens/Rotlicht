@@ -1,5 +1,6 @@
 """Autostart, the global shortcut and the night light of Cinnamon."""
 
+import locale
 import os
 from pathlib import Path
 
@@ -61,6 +62,16 @@ class NightLight:
     def turn_off(self):
         if self._settings is not None:
             self._settings.set_boolean("night-light-enabled", False)
+
+
+def system_is_24h():
+    """The setting of the Cinnamon clock, otherwise the format of the region."""
+    if "cinnamon" in os.environ.get("XDG_CURRENT_DESKTOP", "").lower():
+        settings = _settings_with_key("org.cinnamon.desktop.interface", "clock-use-24h")
+        if settings is not None:
+            return settings.get_boolean("clock-use-24h")
+    pattern = locale.nl_langinfo(locale.T_FMT)
+    return not any(code in pattern for code in ("%r", "%I", "%l", "%p"))
 
 
 class Shortcut:

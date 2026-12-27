@@ -8,7 +8,8 @@ Voraussetzung: macOS 13 oder neuer.
 3. Systemeinstellungen > Datenschutz & Sicherheit öffnen, nach unten scrollen
    und bei Rotlicht auf "Dennoch öffnen" klicken.
 4. Das Sonnensymbol erscheint oben in der Menüleiste.
-5. Dort bei Bedarf "Beim Anmelden starten" einschalten.
+5. Daraufklicken. Der Pfeil unten klappt alle Einstellungen aus. Dort bei Bedarf
+   "Beim Anmelden starten" einschalten.
 
 Bild zu dunkel oder zu rot? Ctrl + Option + Cmd + 0 schaltet den Filter aus.
 
@@ -19,3 +20,5 @@ Die App folgt der Sprache deines Macs. In der App lässt sie sich auch fest wäh
 
 Entfernen: "Beim Anmelden starten" ausschalten, Rotlicht beenden und die App
 in den Papierkorb legen.
+
+Städtedaten: GeoNames (geonames.org), CC BY 4.0

@@ -97,7 +97,7 @@ internal sealed class Tray : IDisposable
             }
         };
         filter.Changed += Refresh;
-        filter.LanguageChanged += ShowTexts;
+        filter.TextsChanged += ShowTexts;
         ShowTexts();
         icon.Visible = true;
     }

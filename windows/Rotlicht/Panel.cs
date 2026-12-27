@@ -17,9 +17,11 @@ internal sealed class Panel : Window
     private readonly DisplayFilter filter;
     private readonly FrameworkElement root;
     private readonly ValueField kelvinField, brightnessField, eveningField, morningField, nightField;
+    private readonly CityField cityField;
 
     /// <summary>True while Refresh sets the controls, so that they do not report back as user input.</summary>
     private bool isRefreshing;
+    private bool isExpanded;
 
     public Panel(DisplayFilter filter, bool hasHotKey, Action quit)
     {
@@ -54,9 +56,9 @@ internal sealed class Panel : Window
         kelvinField = new(Find<TextBox>("KelvinBox"), Input.ParseNumber, Whole, filter.SetKelvin);
         brightnessField = new(Find<TextBox>("BrightnessBox"), Input.ParseNumber, Whole,
             percent => filter.SetBrightness(percent / 100));
-        eveningField = new(Find<TextBox>("EveningBox"), Input.ParseTime, Input.FormatTime,
+        eveningField = new(Find<TextBox>("EveningBox"), Clock.Parse, Clock.Format,
             minute => filter.SetSchedule(filter.Schedule with { EveningMinute = (int)minute }));
-        morningField = new(Find<TextBox>("MorningBox"), Input.ParseTime, Input.FormatTime,
+        morningField = new(Find<TextBox>("MorningBox"), Clock.Parse, Clock.Format,
             minute => filter.SetSchedule(filter.Schedule with { MorningMinute = (int)minute }));
         nightField = new(Find<TextBox>("NightBox"), Input.ParseNumber, Whole,
             kelvin => filter.SetSchedule(filter.Schedule with { NightKelvin = FilterCurve.ClampKelvin(kelvin) }));
@@ -65,6 +67,17 @@ internal sealed class Panel : Window
         {
             button.Click += (_, _) => filter.SetKelvin(KelvinOf(button));
         }
+
+        cityField = new(Find<TextBox>("CityBox"), Find<TextBlock>("CityPlaceholder"), Find<StackPanel>("CitySuggestions"),
+            place => filter.SetSchedule(filter.Schedule with { Place = place?.Line }));
+        var times = Find<ComboBox>("TimesBox");
+        times.SelectionChanged += (_, _) =>
+        {
+            if (!isRefreshing && times.SelectedIndex >= 0)
+            {
+                filter.SetSchedule(filter.Schedule with { FollowsSun = times.SelectedIndex == 1 });
+            }
+        };
 
         var transitions = Find<ComboBox>("TransitionBox");
         transitions.SelectionChanged += (_, _) =>
@@ -80,14 +93,12 @@ internal sealed class Panel : Window
         Find<Button>("QuitButton").Click += (_, _) => quit();
         Find<TextBlock>("HotKeyHint").Visibility = Shown(hasHotKey);
 
-        var languages = Find<ComboBox>("LanguageBox");
-        languages.ItemsSource = new[] { "System" }.Concat(Texts.Languages.Select(language => language.Name));
-        languages.SelectedIndex = Array.FindIndex(Texts.Languages, language => language.Code == filter.Language) + 1;
-        languages.SelectionChanged += (_, _) =>
-            filter.SetLanguage(languages.SelectedIndex > 0 ? Texts.Languages[languages.SelectedIndex - 1].Code : null);
+        OnChoice("LanguageBox", Texts.Languages, filter.Language, filter.SetLanguage);
+        OnChoice("TimeFormatBox", Clock.Formats, filter.TimeFormat, filter.SetTimeFormat);
+        Find<Button>("ArrowButton").Click += (_, _) => SetExpanded(!isExpanded);
 
         filter.Changed += Refresh;
-        filter.LanguageChanged += ShowTexts;
+        filter.TextsChanged += ShowTexts;
         Deactivated += (_, _) => HidePanel();
         PreviewKeyDown += (_, e) =>
         {
@@ -97,7 +108,7 @@ internal sealed class Panel : Window
                 HidePanel();
             }
         };
-        // The schedule rows change the height, the lower edge stays above the taskbar.
+        // The arrow and the schedule rows change the height, the lower edge stays above the taskbar.
         SizeChanged += (_, _) => MoveToCorner();
         // Alt + F4 only hides the panel, the filter keeps running.
         Closing += (_, e) =>
@@ -147,17 +158,38 @@ internal sealed class Panel : Window
             Keyboard.ClearFocus();
             hiddenAt = DateTime.UtcNow;
             Hide();
+            cityField.Reset();
+            // The panel always opens small.
+            SetExpanded(false);
         }
     }
 
     private void MoveToCorner()
     {
         var area = SystemParameters.WorkArea;
+        root.MaxHeight = area.Height - 24;
         Left = area.Right - ActualWidth - 12;
         Top = Math.Max(area.Top, area.Bottom - ActualHeight - 12);
     }
 
-    /// <summary>Shows all texts in the current language.</summary>
+    /// <summary>Shows or hides everything that is rarely changed.</summary>
+    private void SetExpanded(bool value)
+    {
+        isExpanded = value;
+        Find<StackPanel>("Settings").Visibility = Shown(isExpanded);
+        Find<System.Windows.Shapes.Path>("Arrow").RenderTransform = new ScaleTransform(1, isExpanded ? -1 : 1);
+        ShowArrowText();
+    }
+
+    private void ShowArrowText()
+    {
+        var button = Find<Button>("ArrowButton");
+        var text = Texts.Get(isExpanded ? "HideSettings" : "ShowSettings");
+        button.ToolTip = text;
+        AutomationProperties.SetName(button, text);
+    }
+
+    /// <summary>Shows all texts in the current language and time format.</summary>
     private void ShowTexts()
     {
         isRefreshing = true;
@@ -169,10 +201,14 @@ internal sealed class Panel : Window
         {
             button.ToolTip = $"{AutomationProperties.GetName(button)}, {KelvinOf(button):0} K";
         }
+        Find<ComboBox>("TimesBox").ItemsSource = new[] { Texts.Get("TimesFixed"), Texts.Get("TimesSun") };
         Find<ComboBox>("TransitionBox").ItemsSource = Schedule.Transitions
             .Select(minutes => minutes == 0 ? Texts.Get("Instant") : Texts.Get("Minutes", minutes)).ToArray();
         Find<TextBlock>("FlickerFreeHint").Text =
             Texts.Get(filter.CanControlBacklight ? "FlickerFreeHint" : "NoBacklightHint");
+        ShowArrowText();
+        eveningField.Reformat();
+        morningField.Reformat();
         Refresh();
     }
 
@@ -206,12 +242,22 @@ internal sealed class Panel : Window
             var schedule = filter.Schedule;
             Find<CheckBox>("ScheduleSwitch").IsChecked = schedule.IsOn;
             Find<StackPanel>("ScheduleRows").Visibility = Shown(schedule.IsOn);
+            Find<ComboBox>("TimesBox").SelectedIndex = schedule.FollowsSun ? 1 : 0;
+            Find<StackPanel>("SunRows").Visibility = Shown(schedule.FollowsSun);
+            Find<StackPanel>("FixedRows").Visibility = Shown(!schedule.FollowsSun);
+            if (schedule.FollowsSun)
+            {
+                cityField.Show(schedule.UsedPlace, schedule.Place != null);
+                Find<TextBlock>("SunText").Text = SunText(schedule);
+            }
             eveningField.Show(schedule.EveningMinute);
             morningField.Show(schedule.MorningMinute);
             nightField.Show(schedule.NightKelvin);
             Find<ComboBox>("TransitionBox").SelectedIndex = Array.IndexOf(Schedule.Transitions, schedule.TransitionMinutes);
             Find<Grid>("ManualRow").Visibility = Shown(filter.ManualUntil != null);
-            Find<TextBlock>("ManualText").Text = Texts.Get("ManualUntil", filter.ManualUntil);
+            Find<TextBlock>("ManualText").Text = filter.ManualUntil is { } end
+                ? Texts.Get("ManualUntil", Clock.Format(end.TimeOfDay.TotalMinutes))
+                : "";
 
             Find<CheckBox>("AutostartSwitch").IsChecked = Autostart.IsOn;
         }
@@ -219,6 +265,13 @@ internal sealed class Panel : Window
         {
             isRefreshing = false;
         }
+    }
+
+    private static string SunText(Schedule schedule)
+    {
+        var minutes = schedule.SunMinutes(DateTime.Today);
+        var (evening, morning) = minutes ?? (schedule.EveningMinute, schedule.MorningMinute);
+        return Texts.Get(minutes != null ? "SunToday" : "NoSunToday", Clock.Format(evening), Clock.Format(morning));
     }
 
     private T Find<T>(string name) where T : class => (T)root.FindName(name);
@@ -231,6 +284,15 @@ internal sealed class Panel : Window
             changed(control.IsChecked == true);
             Refresh();
         };
+    }
+
+    /// <summary>Menu with all options and "System", which is stored as null.</summary>
+    private void OnChoice(string name, (string Code, string Name)[] options, string? current, Action<string?> changed)
+    {
+        var box = Find<ComboBox>(name);
+        box.ItemsSource = new[] { "System" }.Concat(options.Select(option => option.Name));
+        box.SelectedIndex = Array.FindIndex(options, option => option.Code == current) + 1;
+        box.SelectionChanged += (_, _) => changed(box.SelectedIndex > 0 ? options[box.SelectedIndex - 1].Code : null);
     }
 
     private void OnSlider(string name, Action<double> changed) =>
@@ -293,6 +355,15 @@ internal sealed class ValueField
         {
             shown = value;
             box.Text = format(value);
+        }
+    }
+
+    /// <summary>Shows the same value again after the format changed.</summary>
+    public void Reformat()
+    {
+        if (!double.IsNaN(shown))
+        {
+            box.Text = format(shown);
         }
     }
 

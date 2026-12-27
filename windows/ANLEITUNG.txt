@@ -7,10 +7,11 @@ Voraussetzung: Windows 10 oder 11.
 2. Rotlicht.exe dort doppelklicken. Windows meldet beim ersten Mal, dass der
    Computer geschützt wurde, weil die App nicht signiert ist. Auf "Weitere
    Informationen" und dann auf "Trotzdem ausführen" klicken.
-3. Die Einstellungen öffnen sich unten rechts. Später genügt ein Klick auf das
+3. Die App öffnet sich unten rechts. Später genügt ein Klick auf das
    Rotlicht-Symbol neben der Uhr. Windows versteckt neue Symbole oft hinter
    dem kleinen Pfeil, von dort lässt es sich in die Leiste ziehen.
-4. Bei Bedarf "Beim Anmelden starten" einschalten.
+4. Der Pfeil unten klappt alle Einstellungen aus. Dort bei Bedarf "Beim Anmelden
+   starten" einschalten.
 
 Bild zu dunkel oder zu rot? Strg + Alt + Windows + 0 schaltet den Filter aus.
 
@@ -22,3 +23,5 @@ Die App folgt der Sprache von Windows. In der App lässt sie sich auch fest wäh
 
 Entfernen: "Beim Anmelden starten" ausschalten, Rotlicht beenden und
 Rotlicht.exe löschen.
+
+Städtedaten: GeoNames (geonames.org), CC BY 4.0

@@ -17,20 +17,4 @@ internal static class Input
             ? value
             : null;
     }
-
-    /// <summary>Accepts "20:30", "20.30", "2030", "20 Uhr" and "20". Returns minutes after midnight.</summary>
-    public static double? ParseTime(string text)
-    {
-        var compact = Regex.Replace(text, @"\s", "");
-        var match = Regex.Match(compact, "^([0-9]{1,2})(?:[:.]?([0-9]{2}))?(?:Uhr)?$", RegexOptions.IgnoreCase);
-        if (!match.Success)
-        {
-            return null;
-        }
-        var hour = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        var minute = match.Groups[2].Success ? int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture) : 0;
-        return hour < 24 && minute < 60 ? hour * 60 + minute : null;
-    }
-
-    public static string FormatTime(double minute) => $"{(int)minute / 60:00}:{(int)minute % 60:00}";
 }

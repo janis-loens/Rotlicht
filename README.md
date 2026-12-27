@@ -11,7 +11,9 @@ Rotlicht (German for "red light") is a blue light filter for macOS, Linux Mint a
 The app opens no network connections and stores its settings only on your computer.
 
 <p align="center">
-  <img src="docs/panel-en.png" width="300" alt="Panel of Rotlicht with sliders, presets, Flicker-Free and schedule">
+  <img src="docs/panel-en.png" width="300" align="top" alt="Panel of Rotlicht with sliders and presets">
+  &nbsp;
+  <img src="docs/settings-en.png" width="300" align="top" alt="The same panel with opened settings: Flicker-Free, schedule, language and time format">
 </p>
 
 ## Features
@@ -19,10 +21,11 @@ The app opens no network connections and stores its settings only on your comput
 - **Warmth:** 500 to 6500 K, with a slider, as a number or with five presets
 - **Brightness:** 10 to 100%, with a slider or as a number
 - **Flicker-Free:** keeps the backlight at 100% and dims with the colors only
-- **Schedule:** changes gradually between normal and warm colors in the evening and in the morning
+- **Schedule:** changes gradually between normal and warm colors, at fixed times or at sunset and sunrise
 - **Autostart:** starts the app at login if you like
 - **Emergency shortcut:** turns the filter off at once, in every app
 - **Languages:** English and German. The app follows the system language, or you choose one in the app.
+- **Time format:** 24 hours or am/pm, independent of the language
 
 | | macOS | Linux Mint | Windows |
 | --- | --- | --- | --- |
@@ -85,7 +88,7 @@ dotnet build windows/Rotlicht -c Release -o build/windows
 
 ## Usage
 
-Click the icon in the menu bar, panel or taskbar to open all settings.
+Click the icon in the menu bar, panel or taskbar. The arrow at the bottom opens all other settings.
 
 | Preset | Color temperature |
 | --- | --- |
@@ -99,6 +102,8 @@ Click the icon in the menu bar, panel or taskbar to open all settings.
 
 **Schedule:** The defaults are 20:00 and 7:00, a transition of 60 minutes and 2700 K for the night. The schedule changes the warmth only, not the brightness. A setting made by hand stays until the next change.
 
+**Sunset to sunrise:** The app calculates the times for every day. It estimates your location from the time zone. For more accurate times, type the nearest larger city and choose it from the suggestions. The list contains cities from about 15,000 inhabitants worldwide. On days without sunset or sunrise, as in the far north, the fixed times apply.
+
 **Flicker-Free:** Turn off the automatic brightness of your system for this. The mode uses more battery, because the backlight stays at 100%.
 
 **Quitting:** The normal colors and the previous backlight come back.
@@ -109,6 +114,7 @@ Click the icon in the menu bar, panel or taskbar to open all settings.
 - **macOS:** sets the color curve of the display with `CGSetDisplayTransferByTable`. There is no public interface for the backlight, so Flicker-Free uses the private framework `DisplayServices`.
 - **Linux:** sets the color curve through XRandR on X11, and through the window manager Muffin in Cinnamon on Wayland. The backlight is set through systemd-logind.
 - **Windows:** uses the Magnification API, because Windows refuses strong red and dimming values for the classic gamma curve. The backlight is set through WMI.
+- **Sunset:** calculated from date and city, accurate to about two minutes. The list of cities is part of the app, so it needs neither internet nor location services.
 - **Monitoring:** Every two seconds, the app checks whether something else has replaced the filter, and sets it again if necessary.
 
 ## Known limitations
@@ -135,6 +141,7 @@ Quit a running Rotlicht app before `--check`, otherwise the two interfere with e
 | --- | --- |
 | `Sources/Rotlicht/` | Mac app |
 | `scripts/build-app.sh` | builds the Mac app and the package for other Macs |
+| `places/` | cities, countries and time zones for the sunset, with their [sources](places/SOURCES.md) |
 | `linux/` | Linux app, tests and package script |
 | `windows/` | Windows app and tests |
 
@@ -144,4 +151,4 @@ The Mac code avoids the SwiftUI macro `@State`. With the SDK of macOS 27, it onl
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The lists in `places/` have their own [sources and licenses](places/SOURCES.md): city data from [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

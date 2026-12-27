@@ -49,6 +49,45 @@ enum ScheduleCheck {
             expect(name, next?.timeIntervalSince(end) ?? .infinity, 0)
         }
 
+        // In UTC, calculated with the library astral. All platforms check the same cases.
+        let utc = ISO8601DateFormatter()
+        for (year, month, day, latitude, longitude, rise, set) in [
+            (2026, 12, 27, 52.52, 13.41, "2026-12-27T07:17:00Z", "2026-12-27T14:57:00Z"),
+            (2026, 6, 21, 52.52, 13.41, "2026-06-21T02:43:00Z", "2026-06-21T19:32:00Z"),
+            (2026, 3, 20, 50.78, 6.08, "2026-03-20T05:38:00Z", "2026-03-20T17:48:00Z"),
+            (2026, 9, 30, 40.71, -74.01, "2026-09-30T10:51:00Z", "2026-09-30T22:39:00Z"),
+            (2026, 12, 21, -33.87, 151.21, "2026-12-20T18:40:00Z", "2026-12-21T09:05:00Z"),
+            (2027, 2, 10, 64.15, -21.94, "2027-02-10T09:40:00Z", "2027-02-10T17:44:00Z"),
+            (2026, 7, 1, 1.35, 103.82, "2026-06-30T23:02:00Z", "2026-07-01T11:14:00Z"),
+        ] {
+            let times = Sun.times(on: DateComponents(year: year, month: month, day: day), latitude: latitude, longitude: longitude)
+            for (name, actual, text) in [("sunrise", times?.rise, rise), ("sunset", times?.set, set)] {
+                let minutes = (actual?.timeIntervalSince(utc.date(from: text)!) ?? .infinity) / 60
+                expect("\(name) \(year)-\(month)-\(day), \(latitude)", abs(minutes) < 3 ? 0 : minutes, 0)
+            }
+        }
+        let polarNight = Sun.times(on: DateComponents(year: 2026, month: 12, day: 21), latitude: 69.65, longitude: 18.96)
+        expect("no sunrise in the polar night", polarNight == nil ? 0 : 1, 0)
+
+        plan = Schedule(isOn: true, followsSun: true)
+        let sunset = plan.nextChange(after: date(27, 12), calendar: calendar) ?? .distantPast
+        expect("sunset in the time zone", abs(sunset.timeIntervalSince(date(27, 16))) < 360 ? 0 : 1, 0)
+        expect("warm after sunset", plan.kelvin(at: sunset + 3600, calendar: calendar), 2700)
+        plan.place = Places.search("aachen").first?.line
+        let later = plan.nextChange(after: date(27, 12), calendar: calendar) ?? .distantPast
+        expect("later sunset in the west", later.timeIntervalSince(sunset) > 1200 ? 0 : 1, 0)
+        expect("search without accents", Places.search("koln").first?.german == "Köln" ? 0 : 1, 0)
+
+        let labels = Places.search("Friedberg").map(\.label)
+        expect("same names", labels.contains { $0.hasSuffix(" (Augsburg)") } ? 0 : 1, 0)
+
+        let old = #"{"isOn":true,"eveningMinute":1290,"morningMinute":400,"transitionMinutes":30,"nightKelvin":2000}"#
+        let loaded = try? JSONDecoder().decode(Schedule.self, from: Data(old.utf8))
+        let kept = Schedule(isOn: true, eveningMinute: 1290, morningMinute: 400, transitionMinutes: 30, nightKelvin: 2000)
+        expect("settings of version 1.1", loaded == kept ? 0 : 1, 0)
+        let stored = (try? JSONEncoder().encode(plan)).flatMap { try? JSONDecoder().decode(Schedule.self, from: $0) }
+        expect("stored city", stored == plan ? 0 : 1, 0)
+
         print(failures == 0 ? "passed" : "\(failures) failed")
         return failures == 0 ? 0 : 1
     }

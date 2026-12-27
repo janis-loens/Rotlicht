@@ -19,9 +19,14 @@ internal sealed class SettingsData
     [DataMember] public int MorningMinute { get; set; }
     [DataMember] public int TransitionMinutes { get; set; }
     [DataMember] public double NightKelvin { get; set; }
+    [DataMember] public bool FollowsSun { get; set; }
+    [DataMember(EmitDefaultValue = false)] public string? Place { get; set; }
 
     /// <summary>"de" or "en". Missing if the app follows Windows.</summary>
     [DataMember(EmitDefaultValue = false)] public string? Language { get; set; }
+
+    /// <summary>"24" or "12". Missing if the app follows Windows.</summary>
+    [DataMember(EmitDefaultValue = false)] public string? TimeFormat { get; set; }
 
     [DataMember(EmitDefaultValue = false)] public DateTime? ManualUntil { get; set; }
 
@@ -49,6 +54,8 @@ internal sealed class SettingsData
             MorningMinute = Math.Abs(MorningMinute % 1440),
             TransitionMinutes = Math.Max(TransitionMinutes, 0),
             NightKelvin = FilterCurve.ClampKelvin(NightKelvin),
+            FollowsSun = FollowsSun,
+            Place = Place,
         };
         set
         {
@@ -57,6 +64,8 @@ internal sealed class SettingsData
             MorningMinute = value.MorningMinute;
             TransitionMinutes = value.TransitionMinutes;
             NightKelvin = value.NightKelvin;
+            FollowsSun = value.FollowsSun;
+            Place = value.Place;
         }
     }
 }

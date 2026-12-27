@@ -52,13 +52,19 @@ internal sealed class DisplayFilter
         Kelvin = data.Kelvin;
         Schedule = data.Schedule;
         Texts.SetLanguage(data.Language);
+        Clock.SetFormat(data.TimeFormat);
     }
 
     public event Action? Changed;
-    public event Action? LanguageChanged;
+
+    /// <summary>The language or the time format changed.</summary>
+    public event Action? TextsChanged;
 
     /// <summary>"de" or "en". Null follows Windows.</summary>
     public string? Language => data.Language;
+
+    /// <summary>"24" or "12". Null follows Windows.</summary>
+    public string? TimeFormat => data.TimeFormat;
 
     public bool IsEnabled => data.IsEnabled;
 
@@ -119,7 +125,15 @@ internal sealed class DisplayFilter
         data.Language = language;
         Save();
         Texts.SetLanguage(language);
-        LanguageChanged?.Invoke();
+        TextsChanged?.Invoke();
+    }
+
+    public void SetTimeFormat(string? format)
+    {
+        data.TimeFormat = format;
+        Save();
+        Clock.SetFormat(format);
+        TextsChanged?.Invoke();
     }
 
     public void SetEnabled(bool isOn)

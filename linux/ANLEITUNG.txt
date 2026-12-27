@@ -5,8 +5,9 @@ Voraussetzung: Linux Mint 21 oder neuer.
 1. Rotlicht-Linux.deb doppelklicken und auf "Paket installieren" klicken.
 2. Rotlicht im Startmenü öffnen (unter "Zubehör" oder über die Suche).
 3. Das Sonnensymbol erscheint in der Leiste. Ein Klick darauf öffnet die
-   Einstellungen. Das Fenster zu schließen beendet den Filter nicht.
-4. Dort bei Bedarf "Beim Anmelden starten" einschalten.
+   App. Das Fenster zu schließen beendet den Filter nicht.
+4. Der Pfeil unten klappt alle Einstellungen aus. Dort bei Bedarf "Beim Anmelden
+   starten" einschalten.
 
 Bild zu dunkel oder zu rot? Strg + Alt + Super + 0 schaltet den Filter aus.
 Die Super-Taste ist die Windows-Taste, auf einer Mac-Tastatur die Cmd-Taste.
@@ -22,3 +23,5 @@ Die App folgt der Sprache des Systems. In der App lässt sie sich auch fest wäh
 
 Entfernen: "Beim Anmelden starten" ausschalten, Rotlicht beenden und dann im
 Terminal "sudo apt remove rotlicht" eingeben.
+
+Städtedaten: GeoNames (geonames.org), CC BY 4.0

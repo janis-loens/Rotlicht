@@ -6,6 +6,13 @@ struct ContentView: View {
     @ObservedObject var loginItem: LoginItem
     @ObservedObject private var localizer = Localizer.shared
 
+    // Written out like in `NumberField`, because the `@State` macro needs Xcode.
+    private let expandedState = State(initialValue: false)
+    private var isExpanded: Bool {
+        get { expandedState.wrappedValue }
+        nonmutating set { expandedState.wrappedValue = newValue }
+    }
+
     private let accent = Color(red: 0.95, green: 0.55, blue: 0.22)
 
     var body: some View {
@@ -41,24 +48,8 @@ struct ContentView: View {
             .disabled(!filter.isEnabled)
             .opacity(filter.isEnabled ? 1 : 0.45)
 
-            Divider()
-            flickerFreeRow
-            Divider()
-            ScheduleSection(filter: filter, accent: accent)
-            Divider()
-            loginRow
-            languageRow
-
-            HStack {
-                Text(tr("Turn off now: ⌃⌥⌘0", "Sofort aus: ⌃⌥⌘0"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button(tr("Quit", "Beenden")) { NSApp.terminate(nil) }
-                    .buttonStyle(.plain)
-                    .font(.caption)
-                    .foregroundStyle(accent)
-            }
+            if isExpanded { settings }
+            expandButton
         }
         .padding(18)
         .frame(width: 320)
@@ -72,6 +63,57 @@ struct ContentView: View {
         .environment(\.colorScheme, .dark)
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in refresh() }
+        // The panel always opens small.
+        .background { CloseObserver { isExpanded = false } }
+    }
+
+    /// Everything that is rarely changed. Hidden until the arrow is clicked.
+    private var settings: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Divider()
+            flickerFreeRow
+            Divider()
+            ScheduleSection(filter: filter, accent: accent)
+            Divider()
+            loginRow
+            VStack(spacing: 8) {
+                choiceRow(tr("Language", "Sprache"), selection: $localizer.choice, name: \.name)
+                choiceRow(tr("Time format", "Uhrzeitformat"), selection: $localizer.timeFormat, name: \.name)
+            }
+
+            HStack {
+                Text(tr("Turn off now: ⌃⌥⌘0", "Sofort aus: ⌃⌥⌘0"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button(tr("Quit", "Beenden")) { NSApp.terminate(nil) }
+                    .buttonStyle(.plain)
+                    .font(.caption)
+                    .foregroundStyle(accent)
+            }
+        }
+    }
+
+    private var expandButton: some View {
+        Button {
+            isExpanded.toggle()
+        } label: {
+            Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 18)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(expandText)
+        .accessibilityLabel(expandText)
+        // Together with the padding of the panel, the space below equals the space above.
+        .padding(.bottom, -6)
+    }
+
+    private var expandText: String {
+        isExpanded ? tr("Hide settings", "Einstellungen ausblenden") : tr("Show settings", "Einstellungen anzeigen")
     }
 
     /// These can change in the system settings while the panel is closed.
@@ -202,14 +244,17 @@ struct ContentView: View {
         }
     }
 
-    private var languageRow: some View {
+    /// Menu with all options and "System", which is stored as nil.
+    private func choiceRow<Choice: Hashable & CaseIterable>(
+        _ title: String, selection: Binding<Choice?>, name: KeyPath<Choice, String>
+    ) -> some View {
         HStack {
-            Text(tr("Language", "Sprache"))
+            Text(title)
             Spacer()
-            Picker(tr("Language", "Sprache"), selection: $localizer.choice) {
-                Text("System").tag(Language?.none)
-                ForEach(Language.allCases, id: \.self) { language in
-                    Text(language.name).tag(Language?.some(language))
+            Picker(title, selection: selection) {
+                Text("System").tag(Choice?.none)
+                ForEach(Array(Choice.allCases), id: \.self) { choice in
+                    Text(choice[keyPath: name]).tag(Choice?.some(choice))
                 }
             }
             .labelsHidden()

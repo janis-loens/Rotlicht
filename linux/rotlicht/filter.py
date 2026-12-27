@@ -34,7 +34,10 @@ class DisplayFilter:
         values = {}
         for field in fields(Schedule):
             default = getattr(plan, field.name)
-            read = self._settings.flag if isinstance(default, bool) else self._settings.number
+            if field.name == "place":
+                read = self._settings.text
+            else:
+                read = self._settings.flag if isinstance(default, bool) else self._settings.number
             values[field.name] = read(f"schedule.{field.name}", default)
         for key in ("evening_minute", "morning_minute"):
             values[key] = int(values[key]) % 1440
