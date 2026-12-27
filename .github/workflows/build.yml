@@ -1,14 +1,15 @@
 # Builds and tests the apps for macOS, Linux and Windows.
-# A tag like v1.1 also publishes them as a release.
+# Publishing a release on GitHub adds them to it as downloads.
 name: build
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
     paths-ignore: ['**.md', docs/**, LICENSE]
   pull_request:
     paths-ignore: ['**.md', docs/**, LICENSE]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -60,14 +61,13 @@ jobs:
             windows/INSTALL.txt
             windows/ANLEITUNG.txt
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
+  downloads:
+    if: github.event_name == 'release'
     needs: [macos, linux, windows]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
       - uses: actions/download-artifact@v7
         with:
           path: artifacts
@@ -78,7 +78,9 @@ jobs:
           mv artifacts/Rotlicht-macOS/Rotlicht.zip downloads/Rotlicht-macOS.zip
           mv artifacts/Rotlicht-Linux/build/rotlicht.deb downloads/Rotlicht-Linux.deb
           zip -j downloads/Rotlicht-Windows.zip artifacts/Rotlicht-Windows/build/windows/Rotlicht.exe artifacts/Rotlicht-Windows/windows/*.txt
-      - name: Publish
+      - name: Add them to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" downloads/* --verify-tag --title "Rotlicht ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" downloads/* --clobber
