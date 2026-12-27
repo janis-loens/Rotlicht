@@ -1,0 +1,21 @@
+Rotlicht installieren
+
+Voraussetzung: macOS 13 oder neuer.
+
+1. Rotlicht.app in den Ordner "Programme" ziehen.
+2. Rotlicht dort doppelklicken. macOS meldet beim ersten Mal, dass es die App
+   nicht prüfen konnte. Die Meldung schließen, nicht in den Papierkorb legen.
+3. Systemeinstellungen > Datenschutz & Sicherheit öffnen, nach unten scrollen
+   und bei Rotlicht auf "Dennoch öffnen" klicken.
+4. Das Sonnensymbol erscheint oben in der Menüleiste.
+5. Dort bei Bedarf "Beim Anmelden starten" einschalten.
+
+Bild zu dunkel oder zu rot? Ctrl + Option + Cmd + 0 schaltet den Filter aus.
+
+Für Flicker-Free: "Automatische Helligkeit" ausschalten
+(Systemeinstellungen > Displays).
+
+Die App folgt der Sprache deines Macs. In der App lässt sie sich auch fest wählen.
+
+Entfernen: "Beim Anmelden starten" ausschalten, Rotlicht beenden und die App
+in den Papierkorb legen.

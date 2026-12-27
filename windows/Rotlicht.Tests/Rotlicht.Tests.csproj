@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the parts without Windows calls again, so the tests run on every system. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Rotlicht/DisplayFilter.cs" />
+    <Compile Include="../Rotlicht/FilterCurve.cs" />
+    <Compile Include="../Rotlicht/Input.cs" />
+    <Compile Include="../Rotlicht/Schedule.cs" />
+    <Compile Include="../Rotlicht/Settings.cs" />
+    <Compile Include="../Rotlicht/Texts.cs" />
+    <EmbeddedResource Include="../Rotlicht/Panel.xaml" LogicalName="Panel.xaml" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>

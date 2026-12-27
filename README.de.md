@@ -1,0 +1,140 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="App-Symbol von Rotlicht">
+</p>
+
+# Rotlicht
+
+[English](README.md) · **Deutsch**
+
+Rotlicht ist ein Blaulichtfilter für macOS, Linux Mint und Windows. Die App macht das Bild stufenlos wärmer, von 6500 K bis zu reinem Rot bei 500 K, und dimmt auf Wunsch, ohne die Hintergrundbeleuchtung zu verändern.
+
+Die App baut keine Netzwerkverbindungen auf und speichert ihre Einstellungen nur lokal.
+
+<p align="center">
+  <img src="docs/panel-de.png" width="300" alt="Panel von Rotlicht mit Reglern, Presets, Flicker-Free und Zeitplan">
+</p>
+
+## Funktionen
+
+- **Wärme:** 500 bis 6500 K, per Regler, als Zahl oder über fünf Presets
+- **Helligkeit:** 10 bis 100 %, per Regler oder als Zahl
+- **Flicker-Free:** hält die Hintergrundbeleuchtung auf 100 % und dimmt nur über die Farben
+- **Zeitplan:** wechselt abends und morgens allmählich zwischen normaler und warmer Farbe
+- **Autostart:** startet die App auf Wunsch beim Anmelden
+- **Notfall-Taste:** schaltet den Filter in jeder App sofort aus
+- **Sprachen:** Deutsch und Englisch. Die App folgt der Systemsprache, oder du wählst die Sprache in der App.
+
+| | macOS | Linux Mint | Windows |
+| --- | --- | --- | --- |
+| Voraussetzung | macOS 13 oder neuer, Apple-Chip oder Intel | Linux Mint 21 oder neuer | Windows 10 oder 11 |
+| Notfall-Taste | `Ctrl + Option + Cmd + 0` | `Strg + Alt + Super + 0` | `Strg + Alt + Win + 0` |
+| Geschrieben in | Swift, SwiftUI | Python, GTK 3 | C#, .NET Framework 4.8 |
+
+## Stand
+
+Die Mac-Version ist auf einem MacBook Air M2 mit macOS 27.3.1 im Einsatz. Intel-Macs und externe Monitore sind noch nicht getestet.
+
+Die Linux- und die Windows-Version sind bisher nur auf Testsystemen mit virtuellem Bildschirm getestet. Offen sind dort Flicker-Free mit echter Hintergrundbeleuchtung, der Start nach einem Neustart und unter Linux Wayland-Sitzungen auf echter Hardware.
+
+## Installation
+
+Zuerst den Quellcode holen:
+
+```sh
+git clone https://github.com/janis-loens/Rotlicht.git
+cd Rotlicht
+```
+
+### macOS
+
+Voraussetzung ist Swift 5.9 oder neuer. Die Command Line Tools genügen (`xcode-select --install`).
+
+```sh
+scripts/build-app.sh
+ditto build/Rotlicht.app /Applications/Rotlicht.app
+open /Applications/Rotlicht.app
+```
+
+Danach erscheint ein Sonnensymbol in der Menüleiste. Für andere Macs erstellt das Skript zusätzlich `build/Rotlicht.zip` mit der App und einer [Anleitung](Resources/ANLEITUNG.txt). Die App ist nicht von Apple notarisiert. Auf anderen Macs blockiert macOS deshalb den ersten Start, bis sie unter **Systemeinstellungen > Datenschutz & Sicherheit** mit **Dennoch öffnen** erlaubt wird.
+
+### Linux Mint
+
+```sh
+linux/build-deb.sh
+sudo apt install ./build/rotlicht.deb
+```
+
+Danach Rotlicht im Startmenü öffnen. Mehr dazu in der [Anleitung](linux/ANLEITUNG.txt).
+
+### Windows
+
+Voraussetzung ist das [.NET SDK](https://dotnet.microsoft.com/download) 8 oder neuer.
+
+```sh
+dotnet build windows/Rotlicht -c Release -o build/windows
+```
+
+Danach `build/windows/Rotlicht.exe` in einen festen Ordner legen und starten. Die App ist nicht signiert, deshalb zeigt Windows auf anderen Computern beim ersten Start eine Warnung. Mehr dazu in der [Anleitung](windows/ANLEITUNG.txt).
+
+## Bedienung
+
+Ein Klick auf das Symbol in der Menü- oder Taskleiste öffnet alle Einstellungen.
+
+| Preset | Farbtemperatur |
+| --- | --- |
+| Tag | 6500 K |
+| Nachmittag | 4500 K |
+| Abend | 2700 K |
+| Kerze | 1500 K |
+| Rotlicht | 500 K |
+
+**Zahlen eingeben:** Auf den Wert neben dem Regler klicken, eine Zahl eintippen und mit Return bestätigen. Escape verwirft die Eingabe.
+
+**Zeitplan:** Voreingestellt sind 20:00 und 7:00 Uhr, 60 Minuten Übergang und 2700 K für die Nacht. Der Zeitplan ändert nur die Wärme, nicht die Helligkeit. Eine Einstellung von Hand gilt bis zum nächsten Wechsel.
+
+**Flicker-Free:** Dafür sollte die automatische Helligkeit des Systems ausgeschaltet sein. Der Modus braucht mehr Akku, weil die Hintergrundbeleuchtung dauerhaft auf 100 % läuft.
+
+**Beenden:** Die normalen Farben und die vorherige Hintergrundbeleuchtung kommen zurück.
+
+## Funktionsweise
+
+- **Farbe und Helligkeit:** Rotlicht multipliziert Rot, Grün und Blau mit je einem Faktor. Bis hinunter zu 800 K folgen die Faktoren der Farbe eines Schwarzkörpers im Farbraum Display P3. Darunter läuft Grün linear auf null, damit der Regler bis 500 K wirksam bleibt.
+- **macOS:** setzt die Farbkurve des Displays mit `CGSetDisplayTransferByTable`. Für die Hintergrundbeleuchtung gibt es keine öffentliche Schnittstelle, deshalb nutzt Flicker-Free das private Framework `DisplayServices`.
+- **Linux:** setzt die Farbkurve unter X11 über XRandR und in Cinnamon unter Wayland über den Fenstermanager Muffin. Die Hintergrundbeleuchtung läuft über systemd-logind.
+- **Windows:** nutzt die Magnification API, weil Windows starke Rot- und Dimmwerte über die klassische Gammakurve ablehnt. Die Hintergrundbeleuchtung läuft über WMI.
+- **Überwachung:** Alle zwei Sekunden prüft die App, ob etwas anderes den Filter ersetzt hat, und setzt ihn bei Bedarf neu.
+
+## Bekannte Einschränkungen
+
+- Auf Macs mit M5 Pro oder M5 Max und auf dem MacBook Neo kann der Filter wirkungslos bleiben. Dafür ist ein [macOS-Fehler](https://developer.apple.com/forums/thread/819331) gemeldet.
+- Unter macOS kann Flicker-Free nach einem Update ausfallen, weil es ein privates Framework nutzt. Wärme und Helligkeit sind davon nicht betroffen.
+- Flicker-Free verhindert das Dimmen über die Hintergrundbeleuchtung. Ob ein Display dadurch messbar flimmerfrei ist, wurde nicht gemessen.
+- Flicker-Free steuert nur das eingebaute Display.
+- Night Shift, True Tone, das Nachtlicht von Linux Mint und der Nachtmodus von Windows verändern die Farben zusätzlich. Wer genaue Werte möchte, schaltet sie aus.
+- Unter macOS zeigen Bildschirmfotos den Filter nicht, weil er erst bei der Ausgabe auf dem Display wirkt.
+
+## Entwicklung
+
+```sh
+swift run Rotlicht --check-schedule            # macOS: Zeitplan prüfen, ohne den Bildschirm zu ändern
+swift run Rotlicht --check                     # macOS: Farbkurve und Hintergrundbeleuchtung prüfen
+python3 -m unittest discover -s linux/tests    # Linux: Tests ohne Bildschirm
+dotnet test windows/Rotlicht.Tests             # Windows: Tests ohne Bildschirm
+```
+
+Vor `--check` sollte eine laufende Rotlicht-App beendet werden, sonst stören sich beide. Der Befehl verändert Farbe und Helligkeit für einige Sekunden und stellt sie danach wieder her. Die Prüfung zeigt, ob das System die Werte übernimmt, aber nicht, ob sich das Bild sichtbar ändert.
+
+| Pfad | Inhalt |
+| --- | --- |
+| `Sources/Rotlicht/` | Mac-App |
+| `scripts/build-app.sh` | baut die Mac-App und das Paket für andere Macs |
+| `linux/` | Linux-App, Tests und Paket-Skript |
+| `windows/` | Windows-App und Tests |
+
+Die Texte stehen in beiden Sprachen direkt an der Stelle im Code, die sie anzeigt, bei Windows in `Texts.cs`.
+
+Der Mac-Code verzichtet auf das SwiftUI-Makro `@State`. Mit dem SDK von macOS 27 lässt es sich nur mit einer vollständigen Xcode-Installation kompilieren.
+
+## Lizenz
+
+[MIT](LICENSE)

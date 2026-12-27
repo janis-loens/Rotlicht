@@ -1,0 +1,59 @@
+# Builds and tests the apps for macOS, Linux and Windows.
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', docs/**, LICENSE]
+  pull_request:
+    paths-ignore: ['**.md', docs/**, LICENSE]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: scripts/build-app.sh
+      - run: build/Rotlicht.app/Contents/MacOS/Rotlicht --check-schedule
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Rotlicht-macOS
+          path: build/Rotlicht.zip
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y python3-gi
+      - run: /usr/bin/python3 -m unittest discover -s linux/tests
+      - run: linux/build-deb.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Rotlicht-Linux
+          path: |
+            build/rotlicht.deb
+            linux/INSTALL.txt
+            linux/ANLEITUNG.txt
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: dotnet test windows/Rotlicht.Tests
+      - run: dotnet build windows/Rotlicht -c Release -o build/windows
+      - name: Set and read back the filter
+        run: |
+          $check = Start-Process build/windows/Rotlicht.exe --check -Wait -PassThru -RedirectStandardOutput check.txt
+          Get-Content check.txt
+          exit $check.ExitCode
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Rotlicht-Windows
+          path: |
+            build/windows/Rotlicht.exe
+            windows/INSTALL.txt
+            windows/ANLEITUNG.txt

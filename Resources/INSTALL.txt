@@ -1,0 +1,21 @@
+Installing Rotlicht
+
+Requires macOS 13 or later.
+
+1. Drag Rotlicht.app into the "Applications" folder.
+2. Double-click Rotlicht there. The first time, macOS says that it could not
+   verify the app. Close the message, do not move the app to the Trash.
+3. Open System Settings > Privacy & Security, scroll down and click
+   "Open Anyway" next to Rotlicht.
+4. The sun icon appears in the menu bar at the top.
+5. Turn on "Start at login" there if you like.
+
+Screen too dark or too red? Ctrl + Option + Cmd + 0 turns the filter off.
+
+For Flicker-Free: turn off "Automatically adjust brightness"
+(System Settings > Displays).
+
+The app follows the language of your Mac. You can also choose it in the app.
+
+To remove it: turn off "Start at login", quit Rotlicht and move the app to the
+Trash.

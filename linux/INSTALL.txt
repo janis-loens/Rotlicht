@@ -1,0 +1,24 @@
+Installing Rotlicht on Linux Mint
+
+Requires Linux Mint 21 or later.
+
+1. Double-click rotlicht.deb and click "Install Package".
+2. Open Rotlicht from the start menu (under "Accessories" or with the search).
+3. The sun icon appears in the panel. Click it to open the settings. Closing
+   the window does not stop the filter.
+4. Turn on "Start at login" there if you like.
+
+Screen too dark or too red? Ctrl + Alt + Super + 0 turns the filter off.
+The Super key is the Windows key, on a Mac keyboard the Cmd key.
+In Cinnamon, you find the shortcut in the keyboard settings under
+"Custom Shortcuts", where you can change it.
+
+Please turn off the Night Light of Cinnamon, it changes the same colors.
+
+If the screen ever stays black or red: open a terminal and enter
+"rotlicht --off", or log out and in again.
+
+The app follows the language of your system. You can also choose it in the app.
+
+To remove it: turn off "Start at login", quit Rotlicht and enter
+"sudo apt remove rotlicht" in a terminal.

@@ -1,0 +1,23 @@
+Installing Rotlicht on Windows
+
+Requires Windows 10 or 11.
+
+1. Drag Rotlicht.exe out of the ZIP file into a permanent folder, for example
+   "Documents".
+2. Double-click Rotlicht.exe there. The first time, Windows says that it
+   protected your PC, because the app is not signed. Click "More info" and then
+   "Run anyway".
+3. The settings open at the bottom right. Later, click the Rotlicht icon next to
+   the clock. Windows often hides new icons behind the small arrow. You can drag
+   the icon from there into the taskbar.
+4. Turn on "Start at login" if you like.
+
+Screen too dark or too red? Ctrl + Alt + Windows + 0 turns the filter off.
+
+Please turn off the "Night light" of Windows, it tints the screen as well.
+For Flicker-Free, also turn off automatic brightness
+(Settings > System > Display > Brightness).
+
+The app follows the language of Windows. You can also choose it in the app.
+
+To remove it: turn off "Start at login", quit Rotlicht and delete Rotlicht.exe.

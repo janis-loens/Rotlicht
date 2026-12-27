@@ -1,0 +1,24 @@
+Rotlicht unter Windows installieren
+
+Voraussetzung: Windows 10 oder 11.
+
+1. Rotlicht.exe aus der ZIP-Datei in einen festen Ordner ziehen, zum Beispiel
+   in "Dokumente".
+2. Rotlicht.exe dort doppelklicken. Windows meldet beim ersten Mal, dass der
+   Computer geschützt wurde, weil die App nicht signiert ist. Auf "Weitere
+   Informationen" und dann auf "Trotzdem ausführen" klicken.
+3. Die Einstellungen öffnen sich unten rechts. Später genügt ein Klick auf das
+   Rotlicht-Symbol neben der Uhr. Windows versteckt neue Symbole oft hinter
+   dem kleinen Pfeil, von dort lässt es sich in die Leiste ziehen.
+4. Bei Bedarf "Beim Anmelden starten" einschalten.
+
+Bild zu dunkel oder zu rot? Strg + Alt + Windows + 0 schaltet den Filter aus.
+
+Den "Nachtmodus" von Windows bitte ausschalten, er färbt das Bild zusätzlich.
+Für Flicker-Free auch die automatische Helligkeit ausschalten
+(Einstellungen > System > Bildschirm > Helligkeit).
+
+Die App folgt der Sprache von Windows. In der App lässt sie sich auch fest wählen.
+
+Entfernen: "Beim Anmelden starten" ausschalten, Rotlicht beenden und
+Rotlicht.exe löschen.

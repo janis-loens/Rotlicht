@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Rotlicht
+GenericName=Blue Light Filter
+GenericName[de]=Blaulichtfilter
+Comment=Makes the screen warmer and darker
+Comment[de]=Macht den Bildschirm wärmer und dunkler
+Exec=rotlicht
+Icon=rotlicht
+Categories=Utility;
+Keywords=blue light;night light;filter;screen;brightness;
+Keywords[de]=Blaulicht;Nachtlicht;Filter;Bildschirm;Helligkeit;
+Actions=off;
+
+[Desktop Action off]
+Name=Turn off the filter now
+Name[de]=Filter sofort ausschalten
+Exec=rotlicht --off
