@@ -64,7 +64,7 @@ struct ContentView: View {
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in refresh() }
         // The panel always opens small.
-        .background { CloseObserver { isExpanded = false } }
+        .background { PanelWindow { isExpanded = false } }
     }
 
     /// Everything that is rarely changed. Hidden until the arrow is clicked.
