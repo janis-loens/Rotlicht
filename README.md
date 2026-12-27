@@ -6,7 +6,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-Rotlicht (German for "red light") is a blue light filter for macOS, Linux Mint and Windows. It makes the screen warmer, continuously from 6500 K down to pure red at 500 K, and dims it on request without changing the backlight.
+Rotlicht (German for "red light") is a blue light filter for macOS, Linux and Windows. It makes the screen warmer, continuously from 6500 K down to pure red at 500 K, and dims it on request without changing the backlight.
 
 The app opens no network connections and stores its settings only on your computer.
 
@@ -27,9 +27,9 @@ The app opens no network connections and stores its settings only on your comput
 - **Languages:** English and German. The app follows the system language, or you choose one in the app.
 - **Time format:** 24 hours or am/pm, independent of the language
 
-| | macOS | Linux Mint | Windows |
+| | macOS | Linux | Windows |
 | --- | --- | --- | --- |
-| Requires | macOS 13 or later, Apple chip or Intel | Linux Mint 21 or later | Windows 10 or 11 |
+| Requires | macOS 13 or later, Apple chip or Intel | Linux Mint, Ubuntu, Debian and others, see [Linux distributions](#linux-distributions) | Windows 10 or 11 |
 | Emergency shortcut | `Ctrl + Option + Cmd + 0` | `Ctrl + Alt + Super + 0` | `Ctrl + Alt + Win + 0` |
 | Written in | Swift, SwiftUI | Python, GTK 3 | C#, .NET Framework 4.8 |
 
@@ -44,7 +44,7 @@ The Linux and Windows versions have only been tested on test systems, with a vir
 | System | Download | Instructions |
 | --- | --- | --- |
 | macOS 13 or later | [Rotlicht-macOS.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-macOS.zip) | [INSTALL.txt](Resources/INSTALL.txt) |
-| Linux Mint 21 or later | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [INSTALL.txt](linux/INSTALL.txt) |
+| Linux with .deb packages | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [INSTALL.txt](linux/INSTALL.txt) |
 | Windows 10 or 11 | [Rotlicht-Windows.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Windows.zip) | [INSTALL.txt](windows/INSTALL.txt) |
 
 The app is not signed by Apple or Microsoft, so there is a warning at the first start:
@@ -52,11 +52,18 @@ The app is not signed by Apple or Microsoft, so there is a warning at the first 
 - **macOS:** Close the message, then click **Open Anyway** next to Rotlicht under **System Settings > Privacy & Security**.
 - **Windows:** Click **More info**, then **Run anyway**.
 
-### Other Linux distributions
+### Linux distributions
 
-The package should also work on other distributions based on Debian or Ubuntu, but this is untested. It requires Python 3.10 or later and an X11 session. Under Wayland, the filter only works in Cinnamon. It does not work in the Wayland session of GNOME, which is the default in Ubuntu.
+The package installs on Linux Mint 21, Ubuntu 22.04, Debian 12 or later and on distributions based on them. There is no package for Fedora, Arch and others yet.
 
-Some desktops do not show the icon. To open the settings there, start Rotlicht again from the menu.
+Whether the filter works depends on the desktop and the session. You choose the session on the login screen.
+
+| Desktop | X11 session | Wayland session |
+| --- | --- | --- |
+| Cinnamon | works | should work, untested |
+| GNOME, KDE Plasma, Xfce, MATE and others | should work, untested | does not work yet |
+
+Some desktops do not show the icon. To open the app there, start Rotlicht again from the menu.
 
 ### Building from source
 
@@ -123,7 +130,7 @@ Click the icon in the menu bar, panel or taskbar. The arrow at the bottom opens 
 - On macOS, Flicker-Free can stop working after an update, because it uses a private framework. Warmth and brightness are not affected.
 - Flicker-Free prevents dimming with the backlight. Whether this makes a display measurably flicker-free has not been measured.
 - Flicker-Free controls the built-in display only.
-- Night Shift, True Tone and the night lights of Linux Mint and Windows change the colors as well. Turn them off for exact values.
+- Night Shift, True Tone and the night lights of Linux and Windows change the colors as well. Turn them off for exact values.
 - On macOS, screenshots do not show the filter, because it only takes effect at the output to the display.
 
 ## Development

@@ -6,7 +6,7 @@
 
 [English](README.md) · **Deutsch**
 
-Rotlicht ist ein Blaulichtfilter für macOS, Linux Mint und Windows. Die App macht das Bild stufenlos wärmer, von 6500 K bis zu reinem Rot bei 500 K, und dimmt auf Wunsch, ohne die Hintergrundbeleuchtung zu verändern.
+Rotlicht ist ein Blaulichtfilter für macOS, Linux und Windows. Die App macht das Bild stufenlos wärmer, von 6500 K bis zu reinem Rot bei 500 K, und dimmt auf Wunsch, ohne die Hintergrundbeleuchtung zu verändern.
 
 Die App baut keine Netzwerkverbindungen auf und speichert ihre Einstellungen nur lokal.
 
@@ -27,9 +27,9 @@ Die App baut keine Netzwerkverbindungen auf und speichert ihre Einstellungen nur
 - **Sprachen:** Deutsch und Englisch. Die App folgt der Systemsprache, oder du wählst die Sprache in der App.
 - **Uhrzeitformat:** 24 Stunden oder am/pm, unabhängig von der Sprache
 
-| | macOS | Linux Mint | Windows |
+| | macOS | Linux | Windows |
 | --- | --- | --- | --- |
-| Voraussetzung | macOS 13 oder neuer, Apple-Chip oder Intel | Linux Mint 21 oder neuer | Windows 10 oder 11 |
+| Voraussetzung | macOS 13 oder neuer, Apple-Chip oder Intel | Linux Mint, Ubuntu, Debian und andere, siehe [Linux-Distributionen](#linux-distributionen) | Windows 10 oder 11 |
 | Notfall-Taste | `Ctrl + Option + Cmd + 0` | `Strg + Alt + Super + 0` | `Strg + Alt + Win + 0` |
 | Geschrieben in | Swift, SwiftUI | Python, GTK 3 | C#, .NET Framework 4.8 |
 
@@ -44,7 +44,7 @@ Die Linux- und die Windows-Version sind bisher nur auf Testsystemen mit virtuell
 | System | Download | Anleitung |
 | --- | --- | --- |
 | macOS 13 oder neuer | [Rotlicht-macOS.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-macOS.zip) | [ANLEITUNG.txt](Resources/ANLEITUNG.txt) |
-| Linux Mint 21 oder neuer | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [ANLEITUNG.txt](linux/ANLEITUNG.txt) |
+| Linux mit .deb-Paketen | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [ANLEITUNG.txt](linux/ANLEITUNG.txt) |
 | Windows 10 oder 11 | [Rotlicht-Windows.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Windows.zip) | [ANLEITUNG.txt](windows/ANLEITUNG.txt) |
 
 Die App ist nicht von Apple oder Microsoft signiert, deshalb erscheint beim ersten Start eine Warnung:
@@ -52,11 +52,18 @@ Die App ist nicht von Apple oder Microsoft signiert, deshalb erscheint beim erst
 - **macOS:** Die Meldung schließen und unter **Systemeinstellungen > Datenschutz & Sicherheit** bei Rotlicht auf **Dennoch öffnen** klicken.
 - **Windows:** Auf **Weitere Informationen** und dann auf **Trotzdem ausführen** klicken.
 
-### Andere Linux-Distributionen
+### Linux-Distributionen
 
-Das Paket sollte auch auf anderen Distributionen laufen, die auf Debian oder Ubuntu basieren. Getestet ist das nicht. Nötig sind Python 3.10 oder neuer und eine X11-Sitzung. Unter Wayland funktioniert der Filter nur in Cinnamon, also nicht in der Wayland-Sitzung von GNOME, die bei Ubuntu voreingestellt ist.
+Das Paket lässt sich unter Linux Mint 21, Ubuntu 22.04, Debian 12 oder neuer und darauf aufbauenden Distributionen installieren. Für Fedora, Arch und andere gibt es noch kein Paket.
 
-Manche Desktops zeigen das Symbol nicht an. Dort öffnen sich die Einstellungen, wenn man Rotlicht noch einmal über das Menü startet.
+Ob der Filter funktioniert, hängt vom Desktop und von der Sitzung ab. Die Sitzung wählst du auf dem Anmeldebildschirm.
+
+| Desktop | X11-Sitzung | Wayland-Sitzung |
+| --- | --- | --- |
+| Cinnamon | funktioniert | sollte funktionieren, ungetestet |
+| GNOME, KDE Plasma, Xfce, MATE und andere | sollte funktionieren, ungetestet | funktioniert noch nicht |
+
+Manche Desktops zeigen das Symbol nicht an. Dort öffnet sich die App, wenn man Rotlicht noch einmal über das Menü startet.
 
 ### Aus dem Quellcode bauen
 
@@ -123,7 +130,7 @@ Ein Klick auf das Symbol in der Menü- oder Taskleiste öffnet die App. Der Pfei
 - Unter macOS kann Flicker-Free nach einem Update ausfallen, weil es ein privates Framework nutzt. Wärme und Helligkeit sind davon nicht betroffen.
 - Flicker-Free verhindert das Dimmen über die Hintergrundbeleuchtung. Ob ein Display dadurch messbar flimmerfrei ist, wurde nicht gemessen.
 - Flicker-Free steuert nur das eingebaute Display.
-- Night Shift, True Tone, das Nachtlicht von Linux Mint und der Nachtmodus von Windows verändern die Farben zusätzlich. Wer genaue Werte möchte, schaltet sie aus.
+- Night Shift, True Tone, das Nachtlicht von Linux und der Nachtmodus von Windows verändern die Farben zusätzlich. Wer genaue Werte möchte, schaltet sie aus.
 - Unter macOS zeigen Bildschirmfotos den Filter nicht, weil er erst bei der Ausgabe auf dem Display wirkt.
 
 ## Entwicklung
