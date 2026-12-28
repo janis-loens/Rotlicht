@@ -9,7 +9,7 @@
     <!-- The Magnification API does not work in a 32-bit process on 64-bit Windows. -->
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Product>Rotlicht</Product>
     <AssemblyTitle>Rotlicht</AssemblyTitle>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

@@ -29,7 +29,7 @@ Die App baut keine Netzwerkverbindungen auf und speichert ihre Einstellungen nur
 
 | | macOS | Linux | Windows |
 | --- | --- | --- | --- |
-| Voraussetzung | macOS 13 oder neuer, Apple-Chip oder Intel | Linux Mint, Ubuntu, Debian und andere, siehe [Linux-Distributionen](#linux-distributionen) | Windows 10 oder 11 |
+| Voraussetzung | macOS 13 oder neuer, Apple-Chip oder Intel | Mint, Ubuntu, Fedora, Arch und andere, siehe [Linux-Oberflächen](#linux-oberflächen) | Windows 10 oder 11 |
 | Notfall-Taste | `Ctrl + Option + Cmd + 0` | `Strg + Alt + Super + 0` | `Strg + Alt + Win + 0` |
 | Geschrieben in | Swift, SwiftUI | Python, GTK 3 | C#, .NET Framework 4.8 |
 
@@ -37,14 +37,15 @@ Die App baut keine Netzwerkverbindungen auf und speichert ihre Einstellungen nur
 
 Die Mac-Version ist auf einem MacBook Air M2 mit macOS 27.3.1 im Einsatz. Intel-Macs und externe Monitore sind noch nicht getestet.
 
-Die Linux- und die Windows-Version sind bisher nur auf Testsystemen mit virtuellem Bildschirm getestet. Offen sind dort Flicker-Free mit echter Hintergrundbeleuchtung, der Start nach einem Neustart und unter Linux Wayland-Sitzungen auf echter Hardware.
+Die Linux- und die Windows-Version sind bisher nur auf Testsystemen getestet. Unter Linux lief der Filter mit GNOME 46 und 50, mit Sway und in X11-Sitzungen von Ubuntu, Fedora, Arch und openSUSE. Die anderen Oberflächen in der [Tabelle](#linux-oberflächen) nutzen denselben Zugang, sind aber ungetestet. Offen sind auf beiden Systemen Flicker-Free mit echter Hintergrundbeleuchtung und der Start nach einem Neustart.
 
 ## Installation
 
 | System | Download | Anleitung |
 | --- | --- | --- |
 | macOS 13 oder neuer | [Rotlicht-macOS.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-macOS.zip) | [ANLEITUNG.txt](Resources/ANLEITUNG.txt) |
-| Linux mit .deb-Paketen | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [ANLEITUNG.txt](linux/ANLEITUNG.txt) |
+| Linux Mint, Ubuntu, Debian | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [ANLEITUNG.txt](linux/ANLEITUNG.txt) |
+| Fedora, Arch, openSUSE und andere | [Rotlicht-Linux.tar.gz](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.tar.gz) | [ANLEITUNG.txt](linux/ANLEITUNG.txt) |
 | Windows 10 oder 11 | [Rotlicht-Windows.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Windows.zip) | [ANLEITUNG.txt](windows/ANLEITUNG.txt) |
 
 Die App ist nicht von Apple oder Microsoft signiert, deshalb erscheint beim ersten Start eine Warnung:
@@ -52,18 +53,23 @@ Die App ist nicht von Apple oder Microsoft signiert, deshalb erscheint beim erst
 - **macOS:** Die Meldung schließen und unter **Systemeinstellungen > Datenschutz & Sicherheit** bei Rotlicht auf **Dennoch öffnen** klicken.
 - **Windows:** Auf **Weitere Informationen** und dann auf **Trotzdem ausführen** klicken.
 
-### Linux-Distributionen
+### Linux-Oberflächen
 
-Das Paket lässt sich unter Linux Mint 21, Ubuntu 22.04, Debian 12 oder neuer und darauf aufbauenden Distributionen installieren. Für Fedora, Arch und andere gibt es noch kein Paket.
+Voraussetzung ist Linux Mint 21, Ubuntu 22.04, Debian 12 oder eine ähnlich aktuelle Distribution mit Python 3.10. Ob der Filter funktioniert, hängt von der Oberfläche und der Sitzung ab. Die Sitzung wählst du auf dem Anmeldebildschirm.
 
-Ob der Filter funktioniert, hängt vom Desktop und von der Sitzung ab. Die Sitzung wählst du auf dem Anmeldebildschirm.
-
-| Desktop | X11-Sitzung | Wayland-Sitzung |
+| Oberfläche | X11-Sitzung | Wayland-Sitzung |
 | --- | --- | --- |
-| Cinnamon | funktioniert | sollte funktionieren, ungetestet |
-| GNOME, KDE Plasma, Xfce, MATE und andere | sollte funktionieren, ungetestet | funktioniert noch nicht |
+| Cinnamon | ja | ja |
+| GNOME, auch in Ubuntu und Fedora | ja | ja |
+| KDE Plasma | ja | nein |
+| Xfce, MATE, LXQt | ja | nein |
+| Sway, Hyprland, Wayfire, river, niri, labwc | | ja |
 
-Manche Desktops zeigen das Symbol nicht an. Dort öffnet sich die App, wenn man Rotlicht noch einmal über das Menü startet.
+**KDE Plasma unter Wayland** gibt anderen Apps keinen Zugriff auf die Farbkurve, und die Entwickler [planen das auch nicht](https://bugs.kde.org/show_bug.cgi?id=479701).
+
+**Symbol:** GNOME zeigt es nur mit der Erweiterung [AppIndicator](https://extensions.gnome.org/extension/615/appindicator-support/), die bei Ubuntu dabei ist. Ohne Symbol öffnet sich die App, wenn man Rotlicht noch einmal über das Menü startet.
+
+**Notfall-Taste:** Die App richtet sie in Cinnamon, GNOME und den meisten X11-Sitzungen selbst ein. In Sway, Hyprland und ähnlichen den Befehl `rotlicht --off` selbst auf eine Taste legen.
 
 ### Aus dem Quellcode bauen
 
@@ -83,7 +89,7 @@ open /Applications/Rotlicht.app
 **Linux**
 
 ```sh
-linux/build-deb.sh
+linux/build.sh
 sudo apt install ./build/rotlicht.deb
 ```
 
@@ -119,7 +125,7 @@ Ein Klick auf das Symbol in der Menü- oder Taskleiste öffnet die App. Der Pfei
 
 - **Farbe und Helligkeit:** Rotlicht multipliziert Rot, Grün und Blau mit je einem Faktor. Bis hinunter zu 800 K folgen die Faktoren der Farbe eines Schwarzkörpers im Farbraum Display P3. Darunter läuft Grün linear auf null, damit der Regler bis 500 K wirksam bleibt.
 - **macOS:** setzt die Farbkurve des Displays mit `CGSetDisplayTransferByTable`. Für die Hintergrundbeleuchtung gibt es keine öffentliche Schnittstelle, deshalb nutzt Flicker-Free das private Framework `DisplayServices`.
-- **Linux:** setzt die Farbkurve unter X11 über XRandR und in Cinnamon unter Wayland über den Fenstermanager Muffin. Die Hintergrundbeleuchtung läuft über systemd-logind.
+- **Linux:** setzt die Farbkurve unter X11 über XRandR. Unter Wayland nutzt die App die Fenstermanager von GNOME (Mutter) und Cinnamon (Muffin) oder das Protokoll `wlr-gamma-control`. Die Hintergrundbeleuchtung läuft über systemd-logind.
 - **Windows:** nutzt die Magnification API, weil Windows starke Rot- und Dimmwerte über die klassische Gammakurve ablehnt. Die Hintergrundbeleuchtung läuft über WMI.
 - **Sonnenuntergang:** wird aus Datum und Stadt berechnet, auf etwa zwei Minuten genau. Die Städteliste steckt in der App, deshalb sind weder Internet noch Ortungsdienste nötig.
 - **Überwachung:** Alle zwei Sekunden prüft die App, ob etwas anderes den Filter ersetzt hat, und setzt ihn bei Bedarf neu.

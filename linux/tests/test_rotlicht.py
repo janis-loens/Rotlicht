@@ -2,8 +2,11 @@
 
 import os
 import re
+import socket
+import struct
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from datetime import date, datetime, timedelta, timezone
@@ -19,6 +22,7 @@ from rotlicht.filter import DisplayFilter  # noqa: E402
 from rotlicht.schedule import Schedule, parse_number  # noqa: E402
 from rotlicht.settings import Settings  # noqa: E402
 from rotlicht.sun import sun_times  # noqa: E402
+from rotlicht.wayland import WaylandError, WlrGamma  # noqa: E402
 
 LINEAR = tuple(curve.ramp(256, 1.0) for _ in range(3))
 
@@ -298,6 +302,120 @@ class FilterTest(unittest.TestCase):
             app = self.make()
             app.start()
             self.assertEqual((app.kelvin, app.brightness), (2700, 1))
+
+
+class FakeCompositor(threading.Thread):
+    """Answers like a compositor with one display. Checks the messages of the app on the way."""
+
+    def __init__(self, path, has_gamma=True):
+        super().__init__(daemon=True)
+        self.server = socket.socket(socket.AF_UNIX)
+        self.server.bind(path)
+        self.server.listen()
+        self.has_gamma = has_gamma
+        self.objects = {1: "display"}
+        self.control = None
+        self.controls = 0
+        self.table = None
+        self.start()
+
+    def event(self, target, opcode, body=b""):
+        self.client.sendall(struct.pack("=II", target, (8 + len(body)) << 16 | opcode) + body)
+
+    def add_global(self, name, interface):
+        text = interface.encode() + b"\0"
+        text += b"\0" * (-len(text) % 4)
+        self.event(self.registry, 0, struct.pack("=II", name, len(interface) + 1) + text + struct.pack("=I", 1))
+
+    def run(self):
+        self.client, _ = self.server.accept()
+        buffer, files = b"", []
+        while True:
+            data, new_files, _, _ = socket.recv_fds(self.client, 65536, 4)
+            if not data:
+                return
+            buffer, files = buffer + data, files + new_files
+            while buffer:
+                target, header = struct.unpack_from("=II", buffer)
+                body, buffer = buffer[8:header >> 16], buffer[header >> 16:]
+                self.handle(self.objects[target], header & 0xFFFF, body, files)
+
+    def handle(self, kind, opcode, body, files):
+        if kind == "display" and opcode == 0:
+            self.event(struct.unpack("=I", body)[0], 0, struct.pack("=I", 0))
+        elif kind == "display":
+            self.registry = struct.unpack("=I", body)[0]
+            self.objects[self.registry] = "registry"
+            self.add_global(7, "wl_output")
+            self.add_global(8, "wl_seat")
+            if self.has_gamma:
+                self.add_global(9, "zwlr_gamma_control_manager_v1")
+        elif kind == "registry":
+            name = struct.unpack_from("=I", body)[0]
+            self.objects[struct.unpack_from("=I", body, len(body) - 4)[0]] = {7: "output", 9: "manager"}[name]
+        elif kind == "manager":
+            self.control, output = struct.unpack("=II", body)
+            assert self.objects[output] == "output"
+            self.objects[self.control] = "control"
+            self.controls += 1
+            self.event(self.control, 0, struct.pack("=I", 256))
+        elif kind == "control" and opcode == 0:
+            file = files.pop(0)
+            values = struct.unpack("=768H", os.read(file, 2000))
+            self.table = tuple(list(values[i:i + 256]) for i in (0, 256, 512))
+            os.close(file)
+
+
+class WaylandTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = f"{folder.name}/wayland-9"
+        patch = mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": folder.name, "WAYLAND_DISPLAY": "wayland-9"})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_writes_ramps(self):
+        compositor = FakeCompositor(self.path)
+        gamma = WlrGamma()
+        self.addCleanup(gamma.close)
+        self.assertEqual(gamma.displays(), [7])
+        self.assertEqual(gamma.read(7), LINEAR)
+        warm = tuple(curve.ramp(256, gain) for gain in curve.gains(2700, 0.6))
+        gamma.write(7, warm)
+        self.assertEqual(compositor.table, warm)
+        self.assertEqual(gamma.read(7), warm)
+
+    def test_takes_a_display_back(self):
+        compositor = FakeCompositor(self.path)
+        gamma = WlrGamma()
+        self.addCleanup(gamma.close)
+        gamma.displays()
+        gamma.write(7, tuple(curve.ramp(256, 0.5) for _ in range(3)))
+        # Another program took over, so the next check asks again and starts from normal colors.
+        compositor.event(compositor.control, 1)
+        gamma.displays()
+        self.assertEqual(gamma.displays(), [7])
+        self.assertEqual(gamma.read(7), LINEAR)
+        self.assertEqual(compositor.controls, 2)
+
+    def test_displays_come_and_go(self):
+        compositor = FakeCompositor(self.path)
+        gamma = WlrGamma()
+        self.addCleanup(gamma.close)
+        gamma.displays()
+        compositor.event(compositor.registry, 1, struct.pack("=I", 7))
+        self.assertEqual(gamma.displays(), [])
+        compositor.add_global(7, "wl_output")
+        gamma.displays()
+        self.assertEqual(gamma.displays(), [7])
+
+    def test_compositor_without_the_protocol(self):
+        FakeCompositor(self.path, has_gamma=False)
+        self.assertRaises(WaylandError, WlrGamma)
+
+    def test_no_compositor(self):
+        self.assertRaises(WaylandError, WlrGamma)
 
 
 class LanguageTest(unittest.TestCase):

@@ -33,12 +33,13 @@ jobs:
       - uses: actions/checkout@v6
       - run: sudo apt-get update && sudo apt-get install -y python3-gi
       - run: /usr/bin/python3 -m unittest discover -s linux/tests
-      - run: linux/build-deb.sh
+      - run: linux/build.sh
       - uses: actions/upload-artifact@v6
         with:
           name: Rotlicht-Linux
           path: |
             build/rotlicht.deb
+            build/Rotlicht-Linux.tar.gz
             linux/INSTALL.txt
             linux/ANLEITUNG.txt
 
@@ -77,6 +78,7 @@ jobs:
           mkdir downloads
           mv artifacts/Rotlicht-macOS/Rotlicht.zip downloads/Rotlicht-macOS.zip
           mv artifacts/Rotlicht-Linux/build/rotlicht.deb downloads/Rotlicht-Linux.deb
+          mv artifacts/Rotlicht-Linux/build/Rotlicht-Linux.tar.gz downloads/
           zip -j downloads/Rotlicht-Windows.zip artifacts/Rotlicht-Windows/build/windows/Rotlicht.exe artifacts/Rotlicht-Windows/windows/*.txt
       - name: Add them to the release
         env:

@@ -18,6 +18,8 @@ class DisplayFilter:
         self._clock = clock
         self._last_check = clock()
         self.on_change = lambda: None
+        # False if no display has color ramps, such as in many virtual machines.
+        self.has_ramps = True
 
         self.is_enabled = settings.flag("isEnabled", True)
         self.kelvin = clamp(settings.number("kelvin", 2700.0), WARMTH_RANGE)
@@ -185,15 +187,20 @@ class DisplayFilter:
             self._write_ramps(self._gains())
 
     def _write_ramps(self, factors, only_if_replaced=False):
+        has_ramps = False
         for display in self._ramps.displays():
             actual = self._ramps.read(display)
             if actual is None:
                 continue
+            has_ramps = True
             # Always starts from a straight ramp, never from one that is already filtered.
             expected = tuple(ramp(len(actual[0]), factor) for factor in factors)
             if only_if_replaced and _max_difference(actual, expected) <= 0.01:
                 continue
             self._ramps.write(display, expected)
+        if has_ramps != self.has_ramps:
+            self.has_ramps = has_ramps
+            self.on_change()
 
 
 def _max_difference(first, second):

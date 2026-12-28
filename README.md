@@ -29,7 +29,7 @@ The app opens no network connections and stores its settings only on your comput
 
 | | macOS | Linux | Windows |
 | --- | --- | --- | --- |
-| Requires | macOS 13 or later, Apple chip or Intel | Linux Mint, Ubuntu, Debian and others, see [Linux distributions](#linux-distributions) | Windows 10 or 11 |
+| Requires | macOS 13 or later, Apple chip or Intel | Mint, Ubuntu, Fedora, Arch and others, see [Linux desktops](#linux-desktops) | Windows 10 or 11 |
 | Emergency shortcut | `Ctrl + Option + Cmd + 0` | `Ctrl + Alt + Super + 0` | `Ctrl + Alt + Win + 0` |
 | Written in | Swift, SwiftUI | Python, GTK 3 | C#, .NET Framework 4.8 |
 
@@ -37,14 +37,15 @@ The app opens no network connections and stores its settings only on your comput
 
 The Mac version is in use on a MacBook Air M2 with macOS 27.3.1. Intel Macs and external monitors are not tested yet.
 
-The Linux and Windows versions have only been tested on test systems, with a virtual screen. Still untested there are Flicker-Free with a real backlight, the start after a reboot and, on Linux, Wayland sessions on real hardware.
+The Linux and Windows versions have only been tested on test systems. On Linux, the filter ran on GNOME 46 and 50, on Sway, and in X11 sessions of Ubuntu, Fedora, Arch and openSUSE. The other desktops in the [table](#linux-desktops) use the same access, but are untested. Still untested on both systems are Flicker-Free with a real backlight and the start after a reboot.
 
 ## Installation
 
 | System | Download | Instructions |
 | --- | --- | --- |
 | macOS 13 or later | [Rotlicht-macOS.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-macOS.zip) | [INSTALL.txt](Resources/INSTALL.txt) |
-| Linux with .deb packages | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [INSTALL.txt](linux/INSTALL.txt) |
+| Linux Mint, Ubuntu, Debian | [Rotlicht-Linux.deb](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.deb) | [INSTALL.txt](linux/INSTALL.txt) |
+| Fedora, Arch, openSUSE and others | [Rotlicht-Linux.tar.gz](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Linux.tar.gz) | [INSTALL.txt](linux/INSTALL.txt) |
 | Windows 10 or 11 | [Rotlicht-Windows.zip](https://github.com/janis-loens/Rotlicht/releases/latest/download/Rotlicht-Windows.zip) | [INSTALL.txt](windows/INSTALL.txt) |
 
 The app is not signed by Apple or Microsoft, so there is a warning at the first start:
@@ -52,18 +53,23 @@ The app is not signed by Apple or Microsoft, so there is a warning at the first 
 - **macOS:** Close the message, then click **Open Anyway** next to Rotlicht under **System Settings > Privacy & Security**.
 - **Windows:** Click **More info**, then **Run anyway**.
 
-### Linux distributions
+### Linux desktops
 
-The package installs on Linux Mint 21, Ubuntu 22.04, Debian 12 or later and on distributions based on them. There is no package for Fedora, Arch and others yet.
-
-Whether the filter works depends on the desktop and the session. You choose the session on the login screen.
+Requires Linux Mint 21, Ubuntu 22.04, Debian 12 or a similarly recent distribution with Python 3.10. Whether the filter works depends on the desktop and the session. You choose the session on the login screen.
 
 | Desktop | X11 session | Wayland session |
 | --- | --- | --- |
-| Cinnamon | works | should work, untested |
-| GNOME, KDE Plasma, Xfce, MATE and others | should work, untested | does not work yet |
+| Cinnamon | yes | yes |
+| GNOME, also in Ubuntu and Fedora | yes | yes |
+| KDE Plasma | yes | no |
+| Xfce, MATE, LXQt | yes | no |
+| Sway, Hyprland, Wayfire, river, niri, labwc | | yes |
 
-Some desktops do not show the icon. To open the app there, start Rotlicht again from the menu.
+**KDE Plasma on Wayland** gives other apps no access to the color curve, and its developers [do not plan to change that](https://bugs.kde.org/show_bug.cgi?id=479701).
+
+**Icon:** GNOME shows it only with the extension [AppIndicator](https://extensions.gnome.org/extension/615/appindicator-support/), which Ubuntu includes. Without an icon, start Rotlicht again from the menu to open the app.
+
+**Emergency key:** The app sets it up in Cinnamon, GNOME and in most X11 sessions. In Sway, Hyprland and similar, assign the command `rotlicht --off` to a key yourself.
 
 ### Building from source
 
@@ -83,7 +89,7 @@ open /Applications/Rotlicht.app
 **Linux**
 
 ```sh
-linux/build-deb.sh
+linux/build.sh
 sudo apt install ./build/rotlicht.deb
 ```
 
@@ -119,7 +125,7 @@ Click the icon in the menu bar, panel or taskbar. The arrow at the bottom opens 
 
 - **Color and brightness:** Rotlicht multiplies red, green and blue by one factor each. Down to 800 K, the factors follow the color of a black body in the Display P3 color space. Below that, green falls linearly to zero, so that the slider has an effect down to 500 K.
 - **macOS:** sets the color curve of the display with `CGSetDisplayTransferByTable`. There is no public interface for the backlight, so Flicker-Free uses the private framework `DisplayServices`.
-- **Linux:** sets the color curve through XRandR on X11, and through the window manager Muffin in Cinnamon on Wayland. The backlight is set through systemd-logind.
+- **Linux:** sets the color curve through XRandR on X11. On Wayland, it uses the window managers of GNOME (Mutter) and Cinnamon (Muffin), or the protocol `wlr-gamma-control`. The backlight is set through systemd-logind.
 - **Windows:** uses the Magnification API, because Windows refuses strong red and dimming values for the classic gamma curve. The backlight is set through WMI.
 - **Sunset:** calculated from date and city, accurate to about two minutes. The list of cities is part of the app, so it needs neither internet nor location services.
 - **Monitoring:** Every two seconds, the app checks whether something else has replaced the filter, and sets it again if necessary.

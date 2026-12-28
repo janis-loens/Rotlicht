@@ -1,8 +1,8 @@
 """Access to the color ramps of the displays.
 
-X11 sessions use the XRandR extension. The Wayland session of Cinnamon has no
-XRandR access to the ramps, there the window manager Muffin sets them over D-Bus.
-Both classes have the same three methods: displays, read and write.
+X11 sessions use the XRandR extension. Wayland sessions have no such access. There, the window
+managers of GNOME (Mutter) and Cinnamon (Muffin) set the ramps over D-Bus. Other compositors
+offer the protocol in wayland.py. All classes have the same methods: displays, read and write.
 """
 
 import ctypes
@@ -11,7 +11,10 @@ import os
 
 from gi.repository import Gio, GLib
 
+from .curve import ramp
+from .drm import ramp_size
 from .language import tr
+from .wayland import WaylandError, WlrGamma
 
 
 class RampError(Exception):
@@ -159,26 +162,27 @@ class XRandR:
         self._xrandr.XRRFreeGamma(gamma)
 
 
-class Muffin:
-    NAME = "org.cinnamon.Muffin.DisplayConfig"
-    PATH = "/org/cinnamon/Muffin/DisplayConfig"
+class WindowManager:
+    """Mutter and Muffin, which is based on Mutter, have the same interface under different names."""
 
-    def __init__(self):
+    NAMES = ("org.gnome.Mutter.DisplayConfig", "org.cinnamon.Muffin.DisplayConfig")
+
+    def __init__(self, name):
+        self._name = name
+        self._path = "/" + name.replace(".", "/")
         try:
             self._bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         except GLib.Error as error:
             raise RampError(error.message) from error
         self._serial = 0
+        self._kernel_ids = {}
         if self._resources() is None:
-            raise RampError(tr(
-                "This Wayland session does not allow color filters",
-                "Diese Wayland-Sitzung erlaubt keine Farbfilter",
-            ))
+            raise RampError(f"{name} does not answer")
 
     def _call(self, method, arguments=None):
         try:
             return self._bus.call_sync(
-                self.NAME, self.PATH, self.NAME, method, arguments, None,
+                self._name, self._path, self._name, method, arguments, None,
                 Gio.DBusCallFlags.NO_AUTO_START, 2000, None,
             ).unpack()
         except GLib.Error:
@@ -189,6 +193,7 @@ class Muffin:
         resources = self._call("GetResources")
         if resources is not None:
             self._serial = resources[0]
+            self._kernel_ids = {crtc[0]: crtc[1] for crtc in resources[1]}
         return resources
 
     def displays(self):
@@ -198,7 +203,11 @@ class Muffin:
 
     def read(self, crtc):
         ramps = self._call("GetCrtcGamma", GLib.Variant("(uu)", (self._serial, crtc)))
-        return ramps if ramps and len(ramps[0]) > 1 else None
+        if ramps and len(ramps[0]) > 1:
+            return ramps
+        # Mutter returns empty ramps if nothing has changed the normal colors yet.
+        size = ramp_size(self._kernel_ids.get(crtc)) if ramps else None
+        return tuple(ramp(size, 1.0) for _ in range(3)) if size else None
 
     def write(self, crtc, ramps):
         self._call("SetCrtcGamma", GLib.Variant("(uuaqaqaq)", (self._serial, crtc, *ramps)))
@@ -207,4 +216,16 @@ class Muffin:
 def open_ramps():
     """The access that fits the running session. Raises RampError if there is none."""
     is_wayland = os.environ.get("XDG_SESSION_TYPE") == "wayland" or "WAYLAND_DISPLAY" in os.environ
-    return Muffin() if is_wayland else XRandR()
+    if not is_wayland:
+        return XRandR()
+    for open_access in [*(lambda name=name: WindowManager(name) for name in WindowManager.NAMES), WlrGamma]:
+        try:
+            return open_access()
+        except (RampError, WaylandError):
+            pass
+    raise RampError(tr(
+        "This Wayland session does not allow color filters. Log out and choose an X11 session "
+        "on the login screen, if there is one.",
+        "Diese Wayland-Sitzung erlaubt keine Farbfilter. Melde dich ab und wähle auf dem Anmeldebildschirm "
+        "eine X11-Sitzung, falls es eine gibt.",
+    ))

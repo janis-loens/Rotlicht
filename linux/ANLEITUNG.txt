@@ -1,27 +1,44 @@
-Rotlicht unter Linux Mint installieren
+Rotlicht unter Linux installieren
 
-Voraussetzung: Linux Mint 21 oder neuer.
+Linux Mint, Ubuntu, Debian und verwandte Distributionen:
 
-1. Rotlicht-Linux.deb doppelklicken und auf "Paket installieren" klicken.
+1. Rotlicht-Linux.deb doppelklicken und auf "Installieren" klicken. Falls das nicht
+   klappt, im selben Ordner ein Terminal öffnen und
+   "sudo apt install ./Rotlicht-Linux.deb" eingeben.
+
+Fedora, Arch, openSUSE und andere:
+
+1. Rotlicht-Linux.tar.gz entpacken, im Ordner Rotlicht-Linux ein Terminal öffnen und
+   "./install.sh" eingeben. Fehlt etwas, steht dort, was zu installieren ist.
+   Rotlicht wird nur für den eigenen Benutzer installiert, ohne Administratorrechte.
+
+Danach überall:
+
 2. Rotlicht im Startmenü öffnen (unter "Zubehör" oder über die Suche).
-3. Das Sonnensymbol erscheint in der Leiste. Ein Klick darauf öffnet die
-   App. Das Fenster zu schließen beendet den Filter nicht.
+3. Das Sonnensymbol erscheint in der Leiste. Ein Klick darauf öffnet die App oder
+   ein Menü mit "Einstellungen". Das Fenster zu schließen beendet den Filter nicht.
+   Kein Symbol? Rotlicht noch einmal über das Startmenü öffnen.
 4. Der Pfeil unten klappt alle Einstellungen aus. Dort bei Bedarf "Beim Anmelden
    starten" einschalten.
 
 Bild zu dunkel oder zu rot? Strg + Alt + Super + 0 schaltet den Filter aus.
 Die Super-Taste ist die Windows-Taste, auf einer Mac-Tastatur die Cmd-Taste.
-In Cinnamon steht das Kürzel in den Tastatureinstellungen unter
-"Eigene Tastenkombinationen" und lässt sich dort ändern.
+In Cinnamon und GNOME steht das Kürzel in den Tastatureinstellungen unter
+"Eigene Tastenkombinationen" und lässt sich dort ändern. In Sway, Hyprland und
+ähnlichen den Befehl "rotlicht --off" selbst auf eine Taste legen.
 
-Das Nachtlicht von Cinnamon bitte ausschalten, es verändert dieselben Farben.
+Das Nachtlicht des Systems bitte ausschalten, es verändert dieselben Farben.
 
 Bleibt der Bildschirm wider Erwarten schwarz oder rot: ein Terminal öffnen und
 "rotlicht --off" eingeben, oder ab- und wieder anmelden.
 
+KDE Plasma unter Wayland erlaubt keine Farbfilter. Dort auf dem Anmeldebildschirm
+die X11-Sitzung wählen, falls es eine gibt.
+
 Die App folgt der Sprache des Systems. In der App lässt sie sich auch fest wählen.
 
-Entfernen: "Beim Anmelden starten" ausschalten, Rotlicht beenden und dann im
-Terminal "sudo apt remove rotlicht" eingeben.
+Entfernen: "Beim Anmelden starten" ausschalten und Rotlicht beenden. Dann im
+Terminal "sudo apt remove rotlicht" eingeben, oder "./install.sh --remove" im
+Ordner Rotlicht-Linux.
 
 Städtedaten: GeoNames (geonames.org), CC BY 4.0

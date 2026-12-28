@@ -1,27 +1,43 @@
-Installing Rotlicht on Linux Mint
+Installing Rotlicht on Linux
 
-Requires Linux Mint 21 or later.
+Linux Mint, Ubuntu, Debian and related distributions:
 
-1. Double-click Rotlicht-Linux.deb and click "Install Package".
+1. Double-click Rotlicht-Linux.deb and click "Install". If that does not work, open
+   a terminal in the same folder and enter "sudo apt install ./Rotlicht-Linux.deb".
+
+Fedora, Arch, openSUSE and others:
+
+1. Unpack Rotlicht-Linux.tar.gz, open a terminal in the folder Rotlicht-Linux and
+   enter "./install.sh". If something is missing, it tells you what to install.
+   Rotlicht is installed for your user only, without administrator rights.
+
+Then, everywhere:
+
 2. Open Rotlicht from the start menu (under "Accessories" or with the search).
-3. The sun icon appears in the panel. Click it to open the app. Closing the
-   window does not stop the filter.
+3. The sun icon appears in the panel. Click it to open the app, or choose
+   "Settings" in its menu. Closing the window does not stop the filter.
+   No icon? Start Rotlicht again from the menu to open the app.
 4. The arrow at the bottom opens all settings. Turn on "Start at login" there if
    you like.
 
 Screen too dark or too red? Ctrl + Alt + Super + 0 turns the filter off.
 The Super key is the Windows key, on a Mac keyboard the Cmd key.
-In Cinnamon, you find the shortcut in the keyboard settings under
-"Custom Shortcuts", where you can change it.
+In Cinnamon and GNOME, you find the shortcut in the keyboard settings under
+"Custom Shortcuts", where you can change it. In Sway, Hyprland and similar, assign
+the command "rotlicht --off" to a key yourself.
 
-Please turn off the Night Light of Cinnamon, it changes the same colors.
+Please turn off the night light of your desktop, it changes the same colors.
 
 If the screen ever stays black or red: open a terminal and enter
 "rotlicht --off", or log out and in again.
 
+KDE Plasma on Wayland does not allow color filters. Choose the X11 session on the
+login screen there, if there is one.
+
 The app follows the language of your system. You can also choose it in the app.
 
-To remove it: turn off "Start at login", quit Rotlicht and enter
-"sudo apt remove rotlicht" in a terminal.
+To remove it: turn off "Start at login" and quit Rotlicht. Then enter
+"sudo apt remove rotlicht" in a terminal, or "./install.sh --remove" in the folder
+Rotlicht-Linux.
 
 City data: GeoNames (geonames.org), CC BY 4.0

@@ -339,14 +339,20 @@ class Window(Gtk.ApplicationWindow):
         self._night_light_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, no_show_all=True)
         for widget in (
             _label(tr(
-                "The Night Light of Cinnamon is on and interferes with the filter.",
-                "Das Nachtlicht von Cinnamon ist an und stört den Filter.",
+                "The Night Light of the system is on and interferes with the filter.",
+                "Das Nachtlicht des Systems ist an und stört den Filter.",
             ), "dim", "small", wrap=True),
             _link(tr("Turn off Night Light", "Nachtlicht ausschalten"), self._turn_off_night_light),
         ):
             widget.show_all()
             self._night_light_box.add(widget)
         self._box.add(self._night_light_box)
+        self._no_ramps_label = _label(tr(
+            "This screen does not accept filters. This is common in virtual machines.",
+            "Dieser Bildschirm nimmt keine Filter an. Das ist bei virtuellen Maschinen üblich.",
+        ), "dim", "small", wrap=True)
+        self._no_ramps_label.set_no_show_all(True)
+        self._box.add(self._no_ramps_label)
 
     def _build_flicker_free(self):
         self._flicker_switch = self._switch_row(self._settings_box, "Flicker-Free", self._filter.set_flicker_free)
@@ -541,6 +547,7 @@ class Window(Gtk.ApplicationWindow):
 
             self._autostart_switch.set_active(self._autostart.is_on())
             self._night_light_box.set_visible(state.is_enabled and self._night_light.is_on())
+            self._no_ramps_label.set_visible(state.is_enabled and not state.has_ramps)
         finally:
             self._is_refreshing = False
 

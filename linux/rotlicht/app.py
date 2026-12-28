@@ -8,8 +8,7 @@ import time
 import gi
 
 gi.require_version("Gtk", "3.0")
-gi.require_version("XApp", "1.0")
-from gi.repository import Gio, GLib, Gtk, XApp  # noqa: E402
+from gi.repository import Gio, GLib, Gtk  # noqa: E402
 
 from .backlight import Backlight  # noqa: E402
 from .clock import set_time_format  # noqa: E402
@@ -19,6 +18,7 @@ from .filter import DisplayFilter  # noqa: E402
 from .language import set_language, tr  # noqa: E402
 from .ramps import RampError, open_ramps  # noqa: E402
 from .settings import Settings  # noqa: E402
+from .tray import open_icon  # noqa: E402
 from .window import Window  # noqa: E402
 
 APP_ID = "local.rotlicht"
@@ -48,8 +48,7 @@ class App(Gtk.Application):
         self.add_action(turn_off)
         self._has_shortcut = Shortcut().register(lambda: self._filter.set_enabled(False))
 
-        self._icon = XApp.StatusIcon.new_with_name("rotlicht")
-        self._icon.connect("activate", lambda *_: self._toggle_window())
+        self._icon = open_icon(self._toggle_window)
         self._build_texts()
 
         self._filter.on_change = self._refresh
@@ -63,7 +62,7 @@ class App(Gtk.Application):
 
     def _build_texts(self):
         """Builds everything that shows text, in the current language and time format."""
-        self._icon.set_secondary_menu(self._build_menu())
+        self._icon.set_menu(self._build_menu())
         self._window = Window(
             self, self._filter, Autostart(), NightLight(), self._has_shortcut,
             {key: self._settings.text(key, None) for key in ("language", "timeFormat")}, self._set_preference,
@@ -100,9 +99,8 @@ class App(Gtk.Application):
 
     def _refresh(self):
         name = "rotlicht-on-symbolic" if self._filter.is_enabled else "rotlicht-off-symbolic"
-        self._icon.set_icon_name(name)
         state = f"{self._filter.kelvin:.0f} K" if self._filter.is_enabled else tr("off", "aus")
-        self._icon.set_tooltip_text(f"Rotlicht: {state}")
+        self._icon.show(name, f"Rotlicht: {state}")
         self._window.refresh()
 
     def _build_menu(self):
