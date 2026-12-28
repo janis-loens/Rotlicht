@@ -80,23 +80,28 @@ class ScheduleTest(unittest.TestCase):
     """The same cases as ScheduleCheck.swift."""
 
     def test_warmth(self):
-        plan = Schedule(True, 1200, 420, 60, 2500)
+        plan = Schedule(True, 1200, 420, 60, night_kelvin=2500)
         for minute, expected in [
             (720, 6500), (1200, 6500), (1230, 4500), (1260, 2500), (1439.9, 2500),
             (0, 2500), (420, 2500), (450, 4500), (480, 6500),
         ]:
             self.assertAlmostEqual(plan.kelvin_at_minute(minute), expected, msg=minute)
 
+    def test_own_day_warmth(self):
+        plan = Schedule(True, 1200, 420, 60, day_kelvin=5000, night_kelvin=2500)
+        for minute, expected in [(720, 5000), (1230, 3750), (480, 5000)]:
+            self.assertAlmostEqual(plan.kelvin_at_minute(minute), expected, msg=minute)
+
     def test_no_transition(self):
-        plan = Schedule(True, 1200, 420, 0, 2500)
+        plan = Schedule(True, 1200, 420, 0, night_kelvin=2500)
         self.assertEqual(plan.kelvin_at_minute(1200), 2500)
         self.assertEqual(plan.kelvin_at_minute(420), 6500)
 
     def test_short_night(self):
-        plan = Schedule(True, 60, 90, 60, 2500)
+        plan = Schedule(True, 60, 90, 60, night_kelvin=2500)
         self.assertEqual(plan.kelvin_at_minute(75), 4500)
         self.assertEqual(plan.kelvin_at_minute(90), 2500)
-        self.assertEqual(Schedule(True, 60, 60, 60, 2500).kelvin_at_minute(60), 6500)
+        self.assertEqual(Schedule(True, 60, 60, 60, night_kelvin=2500).kelvin_at_minute(60), 6500)
 
     def test_next_change(self):
         def date(day, hour):
@@ -295,6 +300,20 @@ class FilterTest(unittest.TestCase):
         app.check()
         self.assertEqual(app.kelvin, 6500)
         self.assertIsNone(app.manual_until)
+
+    def test_own_day_warmth_after_a_night(self):
+        app = self.make()
+        app.start()
+        app.set_schedule(is_on=True, day_kelvin=5000)
+        self.assertEqual(app.kelvin, 5000)
+        self.wait(hours=12)
+        # The value is still there after a restart.
+        app = self.make()
+        app.start()
+        self.assertEqual(app.kelvin, 2700)
+        self.wait(hours=12)
+        app.check()
+        self.assertEqual(app.kelvin, 5000)
 
     def test_broken_settings(self):
         for text in ["", "[]", '{"kelvin": "x", "brightness": 99, "schedule.evening_minute": 5000}']:

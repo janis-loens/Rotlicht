@@ -233,7 +233,12 @@ class Window(Gtk.ApplicationWindow):
 
         self._box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=18)
         self._box.set_size_request(300, -1)
-        self.add(self._box)
+        # Scrolls only if the screen is too low for all settings.
+        self._scroller = Gtk.ScrolledWindow(
+            hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True, propagate_natural_height=True,
+        )
+        self._scroller.add(self._box)
+        self.add(self._scroller)
         self._build_filter()
         # Everything that is rarely changed. Hidden until the arrow is clicked.
         self._settings_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -258,7 +263,7 @@ class Window(Gtk.ApplicationWindow):
 
         self._build_arrow()
 
-        self._box.show_all()
+        self._scroller.show_all()
         self._settings_box.set_no_show_all(True)
         self.set_expanded(False)
         # The window always opens small.
@@ -425,6 +430,10 @@ class Window(Gtk.ApplicationWindow):
         self._transition.connect("changed", self._user_input(
             lambda: self._filter.set_schedule(transition_minutes=int(self._transition.get_active_id()))
         ))
+        self._day_entry = ValueEntry(
+            tr("Warmth by day in Kelvin", "Wärme tagsüber in Kelvin"), parse_number, lambda value: f"{value:.0f}",
+            lambda kelvin: self._filter.set_schedule(day_kelvin=clamp(kelvin, WARMTH_RANGE)),
+        )
         self._night_entry = ValueEntry(
             tr("Warmth at night in Kelvin", "Wärme nachts in Kelvin"), parse_number, lambda value: f"{value:.0f}",
             lambda kelvin: self._filter.set_schedule(night_kelvin=clamp(kelvin, WARMTH_RANGE)),
@@ -436,6 +445,7 @@ class Window(Gtk.ApplicationWindow):
         self._fixed_rows.set_no_show_all(True)
         rows.add(self._fixed_rows)
         self._row(rows, tr("Transition", "Übergang"), self._transition, "dim")
+        self._row(rows, tr("Warmth by day (K)", "Wärme tagsüber (K)"), self._day_entry, "dim")
         self._row(rows, tr("Warmth at night (K)", "Wärme nachts (K)"), self._night_entry, "dim")
         rows.show_all()
         self._schedule_box.add(rows)
@@ -487,6 +497,11 @@ class Window(Gtk.ApplicationWindow):
 
     def set_expanded(self, is_expanded):
         self.is_expanded = is_expanded
+        surface = self.get_window()
+        if surface is not None:
+            area = self.get_display().get_monitor_at_window(surface).get_workarea()
+            title_bar = surface.get_frame_extents().height - self.get_allocated_height()
+            self._scroller.set_max_content_height(area.height - title_bar)
         self._settings_box.set_visible(is_expanded)
         self._arrow.set_from_icon_name("pan-up-symbolic" if is_expanded else "pan-down-symbolic", Gtk.IconSize.BUTTON)
         text = (
@@ -539,6 +554,7 @@ class Window(Gtk.ApplicationWindow):
             self._evening_entry.set_value(schedule.evening_minute)
             self._morning_entry.set_value(schedule.morning_minute)
             self._transition.set_active_id(str(schedule.transition_minutes))
+            self._day_entry.set_value(schedule.day_kelvin)
             self._night_entry.set_value(schedule.night_kelvin)
             self._manual_box.set_visible(state.manual_until is not None)
             if state.manual_until is not None:

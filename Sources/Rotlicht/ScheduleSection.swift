@@ -46,6 +46,14 @@ struct ScheduleSection: View {
                         .id(localizer.language)
                         .fixedSize()
                     }
+                    row(tr("Warmth by day", "Wärme tagsüber")) {
+                        NumberField(
+                            label: tr("Warmth by day", "Wärme tagsüber"),
+                            unit: "K",
+                            range: FilterCurve.warmthRange,
+                            value: $filter.schedule.dayKelvin
+                        )
+                    }
                     row(tr("Warmth at night", "Wärme nachts")) {
                         NumberField(
                             label: tr("Warmth at night", "Wärme nachts"),

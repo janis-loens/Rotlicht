@@ -34,6 +34,11 @@ enum ScheduleCheck {
         plan.morningMinute = 60
         expect("equal times", plan.kelvin(atMinute: 60), 6500)
 
+        plan = Schedule(isOn: true, eveningMinute: 1200, morningMinute: 420, transitionMinutes: 60, dayKelvin: 5000, nightKelvin: 2500)
+        expect("own day value, noon", plan.kelvin(atMinute: 720), 5000)
+        expect("own day value, half of the evening", plan.kelvin(atMinute: 1230), 3750)
+        expect("own day value, morning end", plan.kelvin(atMinute: 480), 5000)
+
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
         plan = Schedule(isOn: true)

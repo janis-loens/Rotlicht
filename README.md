@@ -113,7 +113,7 @@ Click the icon in the menu bar, panel or taskbar. The arrow at the bottom opens 
 
 **Entering numbers:** Click the value next to the slider, type a number and press Return. Escape discards the input.
 
-**Schedule:** The defaults are 20:00 and 7:00, a transition of 60 minutes and 2700 K for the night. The schedule changes the warmth only, not the brightness. A setting made by hand stays until the next change.
+**Schedule:** The defaults are 20:00 and 7:00, a transition of 60 minutes, 6500 K (no filter) for the day and 2700 K for the night. All of them can be changed, for example to 5000 K for the day. The schedule changes the warmth only, not the brightness. A setting made by hand stays until the next change.
 
 **Sunset to sunrise:** The app calculates the times for every day. It estimates your location from the time zone. For more accurate times, type the nearest larger city and choose it from the suggestions. The list contains cities from about 15,000 inhabitants worldwide. On days without sunset or sunrise, as in the far north, the fixed times apply.
 

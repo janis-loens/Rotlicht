@@ -113,7 +113,7 @@ Ein Klick auf das Symbol in der Menü- oder Taskleiste öffnet die App. Der Pfei
 
 **Zahlen eingeben:** Auf den Wert neben dem Regler klicken, eine Zahl eintippen und mit Return bestätigen. Escape verwirft die Eingabe.
 
-**Zeitplan:** Voreingestellt sind 20:00 und 7:00 Uhr, 60 Minuten Übergang und 2700 K für die Nacht. Der Zeitplan ändert nur die Wärme, nicht die Helligkeit. Eine Einstellung von Hand gilt bis zum nächsten Wechsel.
+**Zeitplan:** Voreingestellt sind 20:00 und 7:00 Uhr, 60 Minuten Übergang, 6500 K (kein Filter) für den Tag und 2700 K für die Nacht. Alle Werte lassen sich ändern, zum Beispiel auf 5000 K für den Tag. Der Zeitplan ändert nur die Wärme, nicht die Helligkeit. Eine Einstellung von Hand gilt bis zum nächsten Wechsel.
 
 **Sonnenuntergang:** Die App berechnet die Zeiten für jeden Tag. Den Ort schätzt sie aus der Zeitzone. Für genauere Zeiten die nächste größere Stadt eintippen und aus den Vorschlägen wählen. Die Liste enthält weltweit Städte ab etwa 15.000 Einwohnern. An Tagen ohne Sonnenuntergang oder Sonnenaufgang, etwa im hohen Norden, gelten die festen Zeiten.
 

@@ -18,6 +18,7 @@ internal sealed class SettingsData
     [DataMember] public int EveningMinute { get; set; }
     [DataMember] public int MorningMinute { get; set; }
     [DataMember] public int TransitionMinutes { get; set; }
+    [DataMember] public double DayKelvin { get; set; }
     [DataMember] public double NightKelvin { get; set; }
     [DataMember] public bool FollowsSun { get; set; }
     [DataMember(EmitDefaultValue = false)] public string? Place { get; set; }
@@ -53,6 +54,7 @@ internal sealed class SettingsData
             EveningMinute = Math.Abs(EveningMinute % 1440),
             MorningMinute = Math.Abs(MorningMinute % 1440),
             TransitionMinutes = Math.Max(TransitionMinutes, 0),
+            DayKelvin = FilterCurve.ClampKelvin(DayKelvin),
             NightKelvin = FilterCurve.ClampKelvin(NightKelvin),
             FollowsSun = FollowsSun,
             Place = Place,
@@ -63,6 +65,7 @@ internal sealed class SettingsData
             EveningMinute = value.EveningMinute;
             MorningMinute = value.MorningMinute;
             TransitionMinutes = value.TransitionMinutes;
+            DayKelvin = value.DayKelvin;
             NightKelvin = value.NightKelvin;
             FollowsSun = value.FollowsSun;
             Place = value.Place;

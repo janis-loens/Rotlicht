@@ -2,7 +2,6 @@ import Foundation
 
 /// Daily warmth schedule. Times are minutes after midnight, in local time.
 struct Schedule: Codable, Equatable {
-    static let dayKelvin = 6500.0
     static let transitions = [0, 15, 30, 60, 90, 120]
 
     var isOn = false
@@ -10,6 +9,7 @@ struct Schedule: Codable, Equatable {
     var morningMinute = 7 * 60
     /// Length of the change after each of the two times.
     var transitionMinutes = 60
+    var dayKelvin = 6500.0
     var nightKelvin = 2700.0
     /// Uses sunset and sunrise instead of the two times.
     var followsSun = false
@@ -59,7 +59,7 @@ struct Schedule: Codable, Equatable {
         let progress = transition > 0 ? min(elapsed / transition, 1) : 1
         let nightShare = isNight ? progress : 1 - progress
 
-        return Self.dayKelvin + (nightKelvin - Self.dayKelvin) * nightShare
+        return dayKelvin + (nightKelvin - dayKelvin) * nightShare
     }
 
     /// Start of the next evening or morning change.
@@ -91,6 +91,7 @@ extension Schedule {
         eveningMinute = try values.decodeIfPresent(Int.self, forKey: .eveningMinute) ?? eveningMinute
         morningMinute = try values.decodeIfPresent(Int.self, forKey: .morningMinute) ?? morningMinute
         transitionMinutes = try values.decodeIfPresent(Int.self, forKey: .transitionMinutes) ?? transitionMinutes
+        dayKelvin = try values.decodeIfPresent(Double.self, forKey: .dayKelvin) ?? dayKelvin
         nightKelvin = try values.decodeIfPresent(Double.self, forKey: .nightKelvin) ?? nightKelvin
         followsSun = try values.decodeIfPresent(Bool.self, forKey: .followsSun) ?? followsSun
         place = try values.decodeIfPresent(String.self, forKey: .place)

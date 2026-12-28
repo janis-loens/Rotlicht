@@ -318,6 +318,10 @@
                       AutomationProperties.Name="{DynamicResource Transition}" />
           </Grid>
           <Grid Margin="0,6,0,0">
+            <TextBlock Text="{DynamicResource DayWarmth}" Style="{StaticResource Label}" />
+            <TextBox x:Name="DayBox" AutomationProperties.Name="{DynamicResource DayWarmthInKelvin}" />
+          </Grid>
+          <Grid Margin="0,6,0,0">
             <TextBlock Text="{DynamicResource NightWarmth}" Style="{StaticResource Label}" />
             <TextBox x:Name="NightBox" AutomationProperties.Name="{DynamicResource NightWarmthInKelvin}" />
           </Grid>

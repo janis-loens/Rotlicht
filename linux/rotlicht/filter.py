@@ -43,7 +43,8 @@ class DisplayFilter:
             values[field.name] = read(f"schedule.{field.name}", default)
         for key in ("evening_minute", "morning_minute"):
             values[key] = int(values[key]) % 1440
-        values["night_kelvin"] = clamp(values["night_kelvin"], WARMTH_RANGE)
+        for key in ("day_kelvin", "night_kelvin"):
+            values[key] = clamp(values[key], WARMTH_RANGE)
         return Schedule(**values)
 
     # The app calls this once, and `check` every two seconds after that.

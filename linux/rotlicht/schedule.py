@@ -7,7 +7,6 @@ from datetime import timedelta
 from .places import parse_place, time_zone_place
 from .sun import sun_times
 
-DAY_KELVIN = 6500.0
 TRANSITIONS = [0, 15, 30, 60, 90, 120]
 
 
@@ -18,6 +17,7 @@ class Schedule:
     morning_minute: int = 7 * 60
     # Length of the change after each of the two times.
     transition_minutes: int = 60
+    day_kelvin: float = 6500.0
     night_kelvin: float = 2700.0
     # Uses sunset and sunrise instead of the two times.
     follows_sun: bool = False
@@ -55,7 +55,7 @@ class Schedule:
         elapsed = since_evening if is_night else since_evening - night_length
         progress = min(elapsed / transition, 1) if transition > 0 else 1
         night_share = progress if is_night else 1 - progress
-        return DAY_KELVIN + (self.night_kelvin - DAY_KELVIN) * night_share
+        return self.day_kelvin + (self.night_kelvin - self.day_kelvin) * night_share
 
     def next_change(self, now):
         """Start of the next evening or morning change."""

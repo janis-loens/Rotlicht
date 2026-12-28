@@ -16,7 +16,7 @@ internal sealed class Panel : Window
 {
     private readonly DisplayFilter filter;
     private readonly FrameworkElement root;
-    private readonly ValueField kelvinField, brightnessField, eveningField, morningField, nightField;
+    private readonly ValueField kelvinField, brightnessField, eveningField, morningField, dayField, nightField;
     private readonly CityField cityField;
 
     /// <summary>True while Refresh sets the controls, so that they do not report back as user input.</summary>
@@ -60,6 +60,8 @@ internal sealed class Panel : Window
             minute => filter.SetSchedule(filter.Schedule with { EveningMinute = (int)minute }));
         morningField = new(Find<TextBox>("MorningBox"), Clock.Parse, Clock.Format,
             minute => filter.SetSchedule(filter.Schedule with { MorningMinute = (int)minute }));
+        dayField = new(Find<TextBox>("DayBox"), Input.ParseNumber, Whole,
+            kelvin => filter.SetSchedule(filter.Schedule with { DayKelvin = FilterCurve.ClampKelvin(kelvin) }));
         nightField = new(Find<TextBox>("NightBox"), Input.ParseNumber, Whole,
             kelvin => filter.SetSchedule(filter.Schedule with { NightKelvin = FilterCurve.ClampKelvin(kelvin) }));
 
@@ -252,6 +254,7 @@ internal sealed class Panel : Window
             }
             eveningField.Show(schedule.EveningMinute);
             morningField.Show(schedule.MorningMinute);
+            dayField.Show(schedule.DayKelvin);
             nightField.Show(schedule.NightKelvin);
             Find<ComboBox>("TransitionBox").SelectedIndex = Array.IndexOf(Schedule.Transitions, schedule.TransitionMinutes);
             Find<Grid>("ManualRow").Visibility = Shown(filter.ManualUntil != null);

@@ -46,6 +46,13 @@ public class ScheduleTests
         Assert.Equal(expected, Plan(evening, morning, transition).KelvinAt(minute), 2);
 
     [Theory]
+    [InlineData(720, 5000)]
+    [InlineData(1230, 3750)]
+    [InlineData(480, 5000)]
+    public void OwnDayWarmth(double minute, double expected) =>
+        Assert.Equal(expected, (Plan(1200, 420, 60) with { DayKelvin = 5000 }).KelvinAt(minute), 2);
+
+    [Theory]
     [InlineData(27, 12, 27, 20)]
     [InlineData(27, 23, 28, 7)]
     [InlineData(27, 20, 28, 7)]

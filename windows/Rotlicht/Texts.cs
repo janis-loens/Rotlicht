@@ -50,6 +50,8 @@ internal static class Texts
             ["Transition"] = ("Transition", "Übergang"),
             ["Instant"] = ("Instant", "Sofort"),
             ["Minutes"] = ("{0} min", "{0} Min."),
+            ["DayWarmth"] = ("Warmth by day (K)", "Wärme tagsüber (K)"),
+            ["DayWarmthInKelvin"] = ("Warmth by day in Kelvin", "Wärme tagsüber in Kelvin"),
             ["NightWarmth"] = ("Warmth at night (K)", "Wärme nachts (K)"),
             ["NightWarmthInKelvin"] = ("Warmth at night in Kelvin", "Wärme nachts in Kelvin"),
             ["ManualUntil"] = ("Set by hand until {0}", "Von Hand eingestellt bis {0}"),

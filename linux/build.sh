@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-version="1.3"
+version="1.4"
 root="../build/deb"
 archive="../build/Rotlicht-Linux"
 rm -rf "$root" "$archive"

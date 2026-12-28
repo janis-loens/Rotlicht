@@ -6,7 +6,6 @@ namespace Rotlicht;
 /// <summary>Daily warmth schedule. Times are minutes after midnight, in local time.</summary>
 internal sealed record Schedule
 {
-    public const double DayKelvin = 6500;
     public static readonly int[] Transitions = [0, 15, 30, 60, 90, 120];
 
     public bool IsOn { get; init; }
@@ -15,6 +14,7 @@ internal sealed record Schedule
 
     /// <summary>Length of the change after each of the two times.</summary>
     public int TransitionMinutes { get; init; } = 60;
+    public double DayKelvin { get; init; } = 6500;
     public double NightKelvin { get; init; } = 2700;
 
     /// <summary>Uses sunset and sunrise instead of the two times.</summary>
